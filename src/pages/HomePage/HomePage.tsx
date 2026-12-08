@@ -93,7 +93,7 @@ export default function HomePage() {
                 <p>Software &amp; AI Engineer</p>
               </div>
             </header>
-            <p className="studio-bio">AI systems and memory infrastructure by day. Running, reading, and films the rest of the time.</p>
+            <p className="studio-bio">AI systems and memory infrastructure by day. Running, reading, and developing Void the rest of the time.</p>
           </div>
           <div className="studio-directory">
             <nav aria-label="Find Anthony online">
