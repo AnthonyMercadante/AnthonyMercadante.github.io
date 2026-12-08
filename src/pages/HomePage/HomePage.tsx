@@ -1,25 +1,11 @@
-import { CSSProperties, PointerEvent } from 'react';
+import { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
+import studio from '../../assets/images/midnight-studio.webp';
+import smallStudio from '../../assets/images/midnight-studio-small.webp';
+import portrait from '../../assets/images/studio-portrait.webp';
 import {
-  motion,
-  useMotionTemplate,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-  useTransform,
-} from 'framer-motion';
-import { pageVariants } from '../../animations';
-import portrait from '../../assets/images/portrait.jpg';
-import {
-  GitHubIcon,
-  AppleMusicIcon,
-  StravaIcon,
-  LetterboxdIcon,
-  GoodreadsIcon,
-  InstagramIcon,
-  TikTokIcon,
-  XIcon,
-  ArrowUpRightIcon,
+  GitHubIcon, AppleMusicIcon, StravaIcon, VoidIcon, GoodreadsIcon,
+  InstagramIcon, TikTokIcon, XIcon, ArrowUpRightIcon,
 } from '../../components/SocialIcons';
 import './HomePage.css';
 
@@ -39,14 +25,14 @@ const socialLinks = [
     color: '#e3c598',
   },
   {
-    name: 'Letterboxd',
-    interest: 'Watching',
-    href: 'https://boxd.it/4K1Yl',
-    icon: <LetterboxdIcon />,
+    name: 'Void',
+    interest: 'My game',
+    href: 'https://playvoid.net/',
+    icon: <VoidIcon />,
     color: '#a8d6a3',
   },
   {
-    name: 'Music',
+    name: 'Apple Music',
     interest: 'Listening',
     href: 'https://music.apple.com/profile/anthony_mercadante',
     icon: <AppleMusicIcon />,
@@ -61,8 +47,8 @@ const socialLinks = [
   },
   {
     name: 'X',
-    interest: 'Say hello',
-    href: 'https://x.com/AnthMercadante',
+    interest: '@raethexn',
+    href: 'https://x.com/raethexn',
     icon: <XIcon />,
     color: '#c3b1e0',
   },
@@ -82,162 +68,65 @@ const socialLinks = [
   },
 ];
 
-/**
- * The portrait as a foil card: it tilts toward the pointer while a sheen and
- * an iridescent wash track across it, inside a slowly turning colour ring.
- */
-function HoloPortrait() {
-  const reduce = useReducedMotion();
-  const px = useMotionValue(0.5);
-  const py = useMotionValue(0.5);
-  const spring = { stiffness: 180, damping: 18, mass: 0.6 };
-  const rotateX = useSpring(useTransform(py, [0, 1], [14, -14]), spring);
-  const rotateY = useSpring(useTransform(px, [0, 1], [-14, 14]), spring);
-  const sheenX = useTransform(px, [0, 1], [0, 100]);
-  const sheenY = useTransform(py, [0, 1], [0, 100]);
-  const foilAngle = useTransform(px, [0, 1], [70, 250]);
-  const sheen = useMotionTemplate`radial-gradient(circle at ${sheenX}% ${sheenY}%, rgba(255,255,255,0.4), rgba(255,255,255,0) 55%)`;
-  const foil = useMotionTemplate`linear-gradient(${foilAngle}deg, transparent 20%, rgba(155,212,209,0.28) 38%, rgba(197,223,170,0.26) 50%, rgba(237,171,169,0.24) 62%, transparent 80%)`;
-
-  const onMove = (e: PointerEvent<HTMLAnchorElement>) => {
-    if (reduce) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    px.set((e.clientX - r.left) / r.width);
-    py.set((e.clientY - r.top) / r.height);
-  };
-  const onLeave = () => {
-    px.set(0.5);
-    py.set(0.5);
-  };
-
-  return (
-    <div className="home-portrait-stage">
-      <motion.div style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}>
-        <Link
-          className="home-portrait"
-          to="/about-me"
-          aria-label="About Anthony Mercadante"
-          onPointerMove={onMove}
-          onPointerLeave={onLeave}
-        >
-          <span className="portrait-foil-ring" aria-hidden="true" />
-          <span className="portrait-face">
-            <img src={portrait} alt="Anthony Mercadante" width="112" height="112" />
-            <motion.span className="portrait-foil" aria-hidden="true" style={{ backgroundImage: foil }} />
-            <motion.span className="portrait-sheen" aria-hidden="true" style={{ backgroundImage: sheen }} />
-          </span>
-          <span className="portrait-arrow" aria-hidden="true">
-            ↗
-          </span>
-        </Link>
-      </motion.div>
-    </div>
-  );
-}
-
 export default function HomePage() {
   return (
-    <motion.div className="home" variants={pageVariants} initial="hidden" animate="visible">
-      <div className="home-margin home-margin-left" aria-hidden="true">
-        <span>Software / sound / life</span>
-      </div>
-      <div className="home-sheet">
-        <div className="home-masthead">
-          <span className="eyebrow">A personal index</span>
-          <span className="eyebrow">
-            Canada{' '}
-            <span className="north-mark" aria-hidden="true">
-              ↗
-            </span>
-          </span>
-        </div>
-        <header className="home-identity">
-          <div>
-            <h1>
-              Anthony
-              <br />
-              <span className="aurora-text">Mercadante</span>
-            </h1>
-            <p className="home-role">Software &amp; AI Engineer</p>
-          </div>
-          <HoloPortrait />
+    <div className="studio-home">
+      <div className="studio-shell">
+        <header className="studio-mast">
+          <span><b aria-hidden="true">AM</b> Personal index</span>
+          <span>Canada <i aria-hidden="true" /></span>
         </header>
-        <div className="home-intro">
-          <p>
-            AI systems and memory infrastructure by day.
-            <br className="home-linebreak" /> Running, reading, and films the rest of the time.
-          </p>
-          <div className="home-current">
-            <span className="status-dot" aria-hidden="true" />
-            <span>
-              Building AI systems at{' '}
-              <a href="https://claritydc.com/" target="_blank" rel="noopener noreferrer">
-                Clarity<span className="sr-only"> (opens in a new tab)</span>
-              </a>
-            </span>
+        <div className="studio-layout">
+          <div className="studio-profile">
+            <figure className="studio-frame">
+              <img src={studio} srcSet={smallStudio + ' 760w, ' + studio + ' 1600w'}
+                sizes="(min-width: 860px) 56vw, 100vw" width="1600" height="900"
+                alt="An illustrated night in the studio, with a glowing monitor between the speakers and a guitar beside the DJ decks." />
+              <figcaption>Studio after midnight</figcaption>
+            </figure>
+            <header className="studio-identity">
+              <Link to="/about-me" aria-label="About Anthony Mercadante">
+                <img src={portrait} width="60" height="60" alt="" />
+              </Link>
+              <div>
+                <h1><span>Anthony</span>{' '}Mercadante</h1>
+                <p>Software &amp; AI Engineer</p>
+              </div>
+            </header>
+            <p className="studio-bio">AI systems and memory infrastructure by day. Running, reading, and films the rest of the time.</p>
           </div>
-          <a
-            className="home-studio"
-            href="https://www.raethexntechnologies.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Founder, Raethexn Technologies <ArrowUpRightIcon />
-            <span className="sr-only"> (opens in a new tab)</span>
-          </a>
+          <div className="studio-directory">
+            <nav aria-label="Find Anthony online">
+              <h2>Find me online</h2>
+              <div className="studio-grid">
+                {socialLinks.map(({ name, href, interest, color, icon }) => (
+                  <a key={name} href={href} target="_blank" rel="noopener noreferrer"
+                    style={{ '--tile-accent': color } as CSSProperties}
+                    aria-label={name + ' — ' + interest + ' (opens in a new tab)'}>
+                    <span className="studio-icon">{icon}</span>
+                    <span><strong>{name}</strong><small>{interest}</small></span>
+                    <ArrowUpRightIcon />
+                  </a>
+                ))}
+              </div>
+            </nav>
+            <Link className="studio-work" to="/portfolio">
+              <span><strong>The work</strong><small>Projects, experience &amp; experiments</small></span>
+              <span aria-hidden="true">→</span>
+            </Link>
+            <div className="studio-affiliations">
+              <a href="https://claritydc.com/" target="_blank" rel="noopener noreferrer">Building AI at <strong>Clarity</strong> <ArrowUpRightIcon /></a>
+              <a href="https://www.raethexntechnologies.com/" target="_blank" rel="noopener noreferrer">Founder of <strong>Raethexn Technologies</strong> <ArrowUpRightIcon /></a>
+            </div>
+          </div>
         </div>
-        <nav className="home-elsewhere" aria-label="Find Anthony online">
-          <div className="home-section-label">
-            <h2 className="eyebrow">Elsewhere</h2>
-            <span>Different sides of the same person.</span>
-          </div>
-          <div className="social-grid">
-            {socialLinks.map(({ name, interest, href, icon, color }) => (
-              <a
-                key={name}
-                href={href}
-                className="social-tile glass-edge"
-                style={{ '--tile-accent': color } as CSSProperties}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${name} — ${interest} (opens in a new tab)`}
-              >
-                <span className="social-arrow" aria-hidden="true">
-                  ↗
-                </span>
-                <span className="social-icon">{icon}</span>
-                <span className="social-name">{name}</span>
-                <span className="social-interest" aria-hidden="true">
-                  {interest}
-                </span>
-              </a>
-            ))}
-          </div>
-        </nav>
-        <Link className="home-work" to="/portfolio">
-          <span className="home-work-icon" aria-hidden="true">
-            ↳
-          </span>
-          <span>
-            <strong>The work</strong>
-            <small>Projects, experience &amp; experiments</small>
-          </span>
-          <span className="home-work-arrow" aria-hidden="true">
-            →
-          </span>
-        </Link>
-        <footer className="home-footer">
+        <footer className="studio-footer">
           <nav aria-label="Get to know Anthony">
-            <Link to="/about-me">About</Link>
-            <Link to="/story">The story</Link>
-            <Link to="/Music">My mixes</Link>
+            <Link to="/about-me">About</Link><Link to="/story">The story</Link><Link to="/Music">My mixes</Link>
           </nav>
-          <span>© {new Date().getFullYear()}</span>
+          <span>© {new Date().getFullYear()} AM</span>
         </footer>
       </div>
-      <div className="home-margin home-margin-right" aria-hidden="true">
-        <span>One person. Many interests.</span>
-      </div>
-    </motion.div>
+    </div>
   );
 }

@@ -113,8 +113,8 @@ function Site() {
   const isHome = normalizePathname(pathname) === '/';
   const isWater = normalizePathname(pathname) === '/water';
   return (
-    <div className="App">
-      <Ambient live={isHome} />
+    <div className={isHome ? "App" : "App studio-interior"}>
+      {isWater && <Ambient live={false} />}
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>

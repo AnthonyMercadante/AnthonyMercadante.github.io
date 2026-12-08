@@ -39,12 +39,9 @@ export const TikTokIcon = () => (
   </svg>
 );
 
-/** Three overlapping dots of the Letterboxd mark, rendered monochrome. */
-export const LetterboxdIcon = () => (
-  <svg viewBox="0 0 24 24" className={`${box} fill-current`} aria-hidden>
-    <circle cx="4.6" cy="12" r="3.4" />
-    <circle cx="12" cy="12" r="3.4" />
-    <circle cx="19.4" cy="12" r="3.4" />
+export const VoidIcon = () => (
+  <svg viewBox="0 0 24 24" className={box} aria-hidden="true">
+    <path fill="currentColor" fillRule="evenodd" d="M1 4h22L12 22 1 4zm5 3 6 10 6-10H6z" />
   </svg>
 );
 

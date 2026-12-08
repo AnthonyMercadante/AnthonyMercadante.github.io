@@ -32,11 +32,12 @@ test('the homepage keeps all eight social destinations primary and work secondar
     screen.getByRole('navigation', { name: 'Find Anthony online' }),
   ).getAllByRole('link');
   expect(links).toHaveLength(8);
+  expect(screen.getByRole('link', { name: /^Void/ })).toHaveAttribute('href', 'https://playvoid.net/');
   expect(links.map((link) => link.textContent)).toEqual(
     expect.arrayContaining([
       expect.stringContaining('Strava'),
       expect.stringContaining('Goodreads'),
-      expect.stringContaining('Letterboxd'),
+      expect.stringContaining('Void'),
       expect.stringContaining('Music'),
       expect.stringContaining('GitHub'),
       expect.stringContaining('X'),
@@ -45,9 +46,9 @@ test('the homepage keeps all eight social destinations primary and work secondar
     ]),
   );
   expect(screen.getByRole('link', { name: /The work/ })).toHaveAttribute('href', '/portfolio');
-  expect(screen.getByRole('link', { name: /^X — Say hello/ })).toHaveAttribute(
+  expect(screen.getByRole('link', { name: /^X — @raethexn/ })).toHaveAttribute(
     'href',
-    'https://x.com/AnthMercadante',
+    'https://x.com/raethexn',
   );
 });
 

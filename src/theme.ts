@@ -3,14 +3,14 @@ import { createTheme } from '@mui/material/styles';
 export default createTheme({
   palette: {
     mode: 'dark',
-    primary: { main: '#c5dfaa' },
-    background: { default: '#0b1012', paper: '#141a1d' },
-    text: { primary: '#f0efe8', secondary: '#959e9e' },
+    primary: { main: '#ffbe76' },
+    background: { default: '#101922', paper: '#182630' },
+    text: { primary: '#fff0d5', secondary: '#b0b7bc' },
     divider: 'rgba(213,225,219,.14)',
   },
   typography: {
     fontFamily: '"Inter", -apple-system, BlinkMacSystemFont, sans-serif',
-    body1: { fontSize: '1rem', lineHeight: 1.85, color: '#c0c4c2' },
+    body1: { fontSize: '1rem', lineHeight: 1.85, color: '#d2d4d2' },
     h1: {
       fontSize: 'clamp(38px, 5vw, 68px)',
       lineHeight: 1.06,
@@ -24,15 +24,15 @@ export default createTheme({
       styleOverrides: {
         root: {
           minHeight: 46,
-          color: '#f0efe8',
+          color: '#fff0d5',
           padding: '10px 18px',
           textTransform: 'none',
           fontSize: '.8125rem',
           borderRadius: 5,
           border: '1px solid rgba(213,225,219,.2)',
-          backgroundColor: '#141a1d',
+          backgroundColor: '#182630',
           boxShadow: 'none',
-          '&:hover': { backgroundColor: '#1b2225', boxShadow: 'none' },
+          '&:hover': { backgroundColor: '#24323d', boxShadow: 'none' },
         },
       },
     },

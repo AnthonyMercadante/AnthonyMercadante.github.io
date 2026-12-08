@@ -84,6 +84,10 @@ export default function RoleDetail() {
       parent={{ to: '/Projects', label: 'Projects' }}
       className="role-detail"
     >
+      <a className="action-link" href="https://playvoid.net/" target="_blank" rel="noopener noreferrer">
+        Visit the Void game site <span aria-hidden="true">&nearr;</span>
+        <span className="sr-only"> (opens in a new tab)</span>
+      </a>
       <div className="detail-origin">
         <StoryLink
           chapter="the-lean-year"

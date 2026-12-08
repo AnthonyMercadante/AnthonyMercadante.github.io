@@ -2,3 +2,94 @@
   min-height: 100svh;
   isolation: isolate;
 }
+.studio-interior {
+  background: linear-gradient(115deg, #61402c42, #10202be6 46%, #09131de8),
+    var(--enamel) center / 640px auto, var(--ink);
+}
+.studio-interior .site-header {
+  background: linear-gradient(100deg, #2b241ed9, #101b25f2 55%), var(--enamel);
+  border-bottom: 1px solid #947653;
+  box-shadow: 0 2px #090f16;
+}
+.studio-interior .site-identity {
+  font: italic 900 20px/1 var(--display);
+  text-transform: uppercase;
+  letter-spacing: .01em;
+  color: #ffe6ab;
+}
+.studio-interior .site-identity img {
+  border-radius: 1px;
+  border: 2px solid #dec797;
+  transform: rotate(-3deg);
+}
+.studio-interior :is(.desktop-nav a, .index-toggle, .site-footer nav a, .action-link) {
+  font: 600 16px/1.2 var(--display);
+  text-transform: uppercase;
+  letter-spacing: .055em;
+}
+.studio-interior :is(.index-panel, .glass-edge, .chat-panel, .source-file summary, .archive-tracks > div) {
+  background: linear-gradient(145deg, #53443888, #12252ee8 48%), var(--enamel) center / 440px;
+  border: 1px solid #5a5851;
+  border-radius: 4px;
+  box-shadow: inset 1px 1px #a5927140, 2px 3px #080f16;
+}
+.studio-interior .source-file summary { padding-inline: 12px; }
+.studio-interior .glass-edge::before { content: none; }
+.studio-interior :is(.page-heading, .story-hero-inner) {
+  border-top: 2px solid #a17c50;
+  padding-top: clamp(16px, 2.5vw, 32px);
+}
+.studio-interior h1:not(.eyebrow) {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: -.012em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  color: #ffe6ab;
+  text-shadow: 1px 1px #35252b, 2px 2px #ae6034, 3px 3px #191820;
+}
+.studio-interior :is(h2, h3):not(.eyebrow),
+.studio-interior :is(.nova-thesis, .om-thesis) {
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: .005em;
+}
+.studio-interior :is(.featured-title-link h2, .music-archive h2, .archive-invitation h2, .about-story h2) {
+  font-style: italic;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+.studio-interior .aurora-text {
+  color: #ffce87;
+  background: none;
+}
+.studio-interior .action-link {
+  border: 1px solid #b69058;
+  border-radius: 2px;
+  color: #30251e;
+  background: linear-gradient(110deg, #efcb8ef5, #d4a769ef), var(--enamel);
+  box-shadow: 2px 3px #100e11;
+}
+.studio-interior .action-link:hover { filter: brightness(1.08); }
+.studio-interior .action-link span { color: inherit; }
+.studio-interior :is(.portfolio-page, .music-page) > .page-heading {
+  background: linear-gradient(90deg, #11212bf7 6%, #11212be8 44%, #111c2738),
+    url('./assets/images/midnight-studio-small.webp') right 46% / cover;
+  border: 1px solid #8d7355;
+  border-left: 4px solid var(--accent);
+  padding: clamp(20px, 4vw, 44px);
+  box-shadow: 3px 4px #081019;
+}
+.studio-interior :is(.portfolio-page, .music-page) .page-description {
+  max-width: 48ch;
+  color: #f3e9d7;
+  text-shadow: 0 1px 4px #0b1219;
+}
+.studio-interior .site-footer { border-color: #8d7355; }
+@media (max-width: 600px) {
+  .studio-interior :is(.portfolio-page, .music-page) > .page-heading {
+    background-image: linear-gradient(90deg, #11212bf2, #11212bbd), url('./assets/images/midnight-studio-small.webp');
+  }
+}

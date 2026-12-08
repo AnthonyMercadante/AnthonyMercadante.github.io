@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import portrait from '../assets/images/portrait.jpg';
+import portrait from '../assets/images/studio-portrait.webp';
 
 const destinations = [
   { to: '/portfolio', label: 'The work', note: 'An overview' },
