@@ -17,7 +17,7 @@ export interface Demo {
   status: DemoStatusKind;
 }
 
-export const demos: Record<'nova' | 'tikRune' | 'cloudShift' | 'protein', Demo> = {
+export const demos: Record<'nova' | 'tikRune' | 'cloudShift' | 'protein' | 'aircraft', Demo> = {
   nova: {
     project: 'Nova',
     title: 'Replay a sales meeting',
@@ -45,5 +45,12 @@ export const demos: Record<'nova' | 'tikRune' | 'cloudShift' | 'protein', Demo> 
     summary: 'Trace an invented cocoa shortage to companies, then weigh the evidence.',
     to: '/TikRune#tikrune-demo',
     status: 'simulated',
+  },
+  aircraft: {
+    project: 'AircraftIdentificationAI',
+    title: 'Repair a photo archive',
+    summary: 'Compare 2024 scripts with a pipeline that explains matches and recovers from errors.',
+    to: '/AircraftIdentifierAI#aircraft-demo',
+    status: 'prerecorded',
   },
 };

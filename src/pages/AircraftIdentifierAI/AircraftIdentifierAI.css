@@ -1,0 +1,149 @@
+.archive-demo .demo-block > p {
+  max-width: 700px;
+  margin-top: 10px;
+}
+.archive-steps,
+.archive-runs,
+.archive-select {
+  margin-top: 18px;
+}
+.archive-select {
+  max-width: 420px;
+}
+.archive-stages {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 20px;
+}
+.archive-stages .demo-button {
+  width: 100%;
+  padding: 10px 12px;
+}
+.archive-stages span {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+}
+.archive-done {
+  color: var(--aqua);
+}
+.archive-reused,
+.archive-blocked,
+.archive-quote {
+  color: var(--muted);
+}
+.archive-failed {
+  color: var(--amber);
+}
+.archive-detail {
+  min-height: 112px;
+  margin-top: 20px;
+}
+.archive-file {
+  overflow-wrap: anywhere;
+}
+.archive-demo code {
+  font-size: 12px;
+  color: var(--paper);
+}
+.archive-demo .demo-columns {
+  margin-top: 20px;
+}
+.archive-facts > div {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.archive-facts dt {
+  font-size: 11px;
+  color: var(--muted);
+}
+.archive-facts strong {
+  font-weight: 500;
+}
+.archive-preview {
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  margin-top: 24px;
+  border-radius: 5px;
+}
+.archive-table {
+  overflow-x: auto;
+}
+.archive-table table {
+  width: 100%;
+  font-size: 13px;
+  line-height: 1.7;
+  text-align: left;
+  border-collapse: collapse;
+}
+.archive-table caption {
+  padding-bottom: 10px;
+  font-size: 12px;
+  text-align: left;
+  color: var(--muted);
+}
+.archive-table th,
+.archive-table td {
+  padding: 12px 16px 12px 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+  vertical-align: top;
+}
+.archive-table tbody th {
+  color: var(--paper);
+}
+.archive-table thead th {
+  font-size: 11px;
+  color: var(--muted);
+}
+.archive-table + .case-columns {
+  margin-top: 28px;
+}
+.archive-story {
+  margin-top: 24px;
+}
+.archive-review img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.archive-review p {
+  max-width: 700px;
+  margin: 0 0 20px;
+  font-size: 13px;
+  line-height: 1.8;
+}
+@media (max-width: 1023px) {
+  .archive-stages {
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  }
+}
+/* Stack the measures so a phone never has to scroll the table sideways. */
+@media (max-width: 639px) {
+  .archive-measures thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .archive-measures tr {
+    display: block;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .archive-measures th,
+  .archive-measures td {
+    display: block;
+    padding: 3px 0;
+    border: 0;
+  }
+  .archive-measures td::before {
+    content: attr(data-label) ': ';
+    color: var(--muted);
+  }
+}

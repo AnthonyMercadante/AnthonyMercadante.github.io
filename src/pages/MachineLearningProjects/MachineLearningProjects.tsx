@@ -7,8 +7,8 @@ const projects = [
     route: '/AircraftIdentifierAI',
     imageUrl: MachineLearningProjectIconImage,
     description:
-      "CNN-based aircraft classifier trained on imagery from Canada's National Air Force Museum. Identifies aircraft type from photos with high accuracy.",
-    tags: ['Python', 'PyTorch', 'CNN', 'Computer Vision'],
+      'Student research with the National Air Force Museum of Canada on finding aircraft in photographs, revisited in 2026 with a repeatable archive pipeline.',
+    tags: ['Python', 'PyTorch', 'YOLOv8', 'Computer vision'],
   },
 ];
 

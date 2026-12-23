@@ -22,18 +22,21 @@ The case study is based on the pushed OpenMemory implementation at [`6094a61`](h
 
 ## Interactive demos
 
-Four case studies include a demo. `src/data/demos.ts` lists each one with its link and a status label: interactive, simulated, prerecorded, or unavailable. `src/components/Demo.tsx` supplies the label, the disclosure line, and the loading and error messages.
+Five case studies include a demo. `src/data/demos.ts` lists each one with its link and a status label: interactive, simulated, prerecorded, or unavailable. `src/components/Demo.tsx` supplies the label, the disclosure line, and the loading and error messages.
 
 | Page | Status | What it uses |
 | --- | --- | --- |
 | `/Nova#nova-demo` | Simulated | A scripted meeting in `src/data/novaReplay.ts`, with invented people and records |
 | `/TikRune#tikrune-demo` | Simulated | An invented cocoa scenario in `src/data/cocoaScenario.ts` |
 | `/CloudShift#cloudshift-demo` | Prerecorded | CloudShift output for synthetic samples, in `src/data/cloudShiftBundle.json` |
+| `/AircraftIdentifierAI#aircraft-demo` | Prerecorded | Runs of the 2024 matcher and the current archive pipeline on an invented archive, in `src/data/aircraftRuns.json` |
 | `/ProteinViewer#protein-demo` | Interactive | PDB entry [1UBQ](https://www.rcsb.org/structure/1UBQ), unmodified, in `public/projects/protein/` |
 
 The demos need no account, key, or server, and they contact no outside service. Three.js and the protein file load only after a visitor opens the viewer. If WebGL or the file is unavailable, the page shows a still picture.
 
 To refresh the CloudShift data, run `node scripts/trim-cloudshift-bundle.mjs <path to demo-bundle.json>`. The script stops if any sample is not marked synthetic.
+
+To refresh the aircraft data and its review page in `public/demos/aircraft/`, run `scripts/record-aircraft-demo.py` as described at the top of that file. It draws its own invented archive and reads no museum files. The review page opens on GitHub Pages and with `npm start`, but `serve -s` sends its address to the portfolio instead.
 
 PDB data files are available under CC0 1.0. The page credits the authors of the structure.
 
