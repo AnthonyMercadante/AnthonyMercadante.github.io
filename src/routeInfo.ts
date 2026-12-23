@@ -16,6 +16,13 @@ export const routeInfo: Record<string, { title: string; parent: string; parentLa
     parentLabel: 'Projects',
   },
   '/openmemory': { title: 'OpenMemory', parent: '/Projects', parentLabel: 'Projects' },
+  '/tikrune': { title: 'TikRune', parent: '/Projects', parentLabel: 'Projects' },
+  '/cloudshift': { title: 'CloudShift', parent: '/Projects', parentLabel: 'Projects' },
+  '/proteinviewer': {
+    title: 'Protein structure viewer',
+    parent: '/Projects',
+    parentLabel: 'Projects',
+  },
   '/xrdeveloper': { title: 'XR projects', parent: '/Projects', parentLabel: 'Projects' },
   '/automationassistant': {
     title: 'Automation Assistant',

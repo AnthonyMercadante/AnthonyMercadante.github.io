@@ -1,0 +1,76 @@
+.cocoa-stage {
+  min-height: 300px;
+}
+.cocoa-stage > p {
+  max-width: 700px;
+  margin-top: 12px;
+}
+.cocoa-stage strong,
+.cocoa-stage dt {
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--paper);
+}
+.cocoa-stage .demo-list {
+  margin-top: 16px;
+}
+.cocoa-stage dl > div {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.cocoa-record {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.cocoa-record input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+.cocoa-record strong {
+  display: block;
+}
+.cocoa-table {
+  margin-top: 20px;
+  overflow-x: auto;
+}
+.cocoa-table table {
+  width: 100%;
+  font-size: 13px;
+  text-align: left;
+  border-collapse: collapse;
+}
+.cocoa-table caption {
+  padding-bottom: 8px;
+  font-size: 12px;
+  text-align: left;
+  color: var(--muted);
+}
+.cocoa-table th,
+.cocoa-table td {
+  padding: 10px 12px 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+}
+.cocoa-table thead th {
+  font-size: 11px;
+  color: var(--muted);
+}
+.cocoa-nav {
+  margin-top: 24px;
+}
+@media (max-width: 639px) {
+  .cocoa-record {
+    grid-template-columns: 20px minmax(0, 1fr);
+  }
+  .cocoa-record > span:last-child {
+    grid-column: 2;
+  }
+}
+.cocoa-verdict {
+  text-transform: capitalize;
+}
