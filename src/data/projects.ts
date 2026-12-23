@@ -6,6 +6,8 @@ import ProjectIconImage6 from '../assets/images/video-games-projects.png';
 import { openMemory } from './openMemory';
 import { tikRune } from './tikRune';
 import { nova } from './nova';
+import { cloudShift } from './cloudShift';
+import { protein } from './protein';
 
 export const featuredProjects = [
   {
@@ -31,6 +33,22 @@ export const featuredProjects = [
     url: openMemory.repository,
     studio: true,
     chapter: 'raethexn',
+  },
+  {
+    name: cloudShift.name,
+    lang: 'Python',
+    tags: cloudShift.tags,
+    url: cloudShift.route,
+    studio: true,
+    chapter: 'raethexn',
+    privateRepo: true,
+  },
+  {
+    name: protein.name,
+    lang: 'TypeScript',
+    tags: protein.tags,
+    url: protein.route,
+    studio: false,
   },
   {
     name: 'AircraftIdentificationAI',

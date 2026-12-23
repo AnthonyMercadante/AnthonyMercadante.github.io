@@ -1,9 +1,13 @@
-import { useEffect } from 'react';
+import { lazy, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import PageShell, { Tags } from '../../components/PageShell';
 import MediaEmbed from '../../components/MediaEmbed';
+import { DemoFrame } from '../../components/Demo';
+import { demos } from '../../data/demos';
 import { nova, novaMedia } from '../../data/nova';
 import './Nova.css';
+
+const NovaReplay = lazy(() => import('./NovaReplay'));
 
 const capabilities = [
   {
@@ -132,7 +136,14 @@ function Demonstration() {
         <p className="eyebrow">05 / Demonstration</p>
         <h2 id="nova-demo-title">Follow a lead through the system.</h2>
       </div>
-      <div className="nova-demo-layout">
+      <DemoFrame
+        status={demos.nova.status}
+        label="Nova meeting replay"
+        note="A scripted replay with invented people and records. It joins no meeting, calls no model, and changes no data."
+      >
+        <NovaReplay />
+      </DemoFrame>
+      <div className="nova-demo-layout nova-recording">
         {demoVideo ? (
           <MediaEmbed src={demoVideo.embedUrl} title={demoVideo.title} poster={demoVideo.poster} />
         ) : (
@@ -252,7 +263,7 @@ export default function Nova() {
               Explore the architecture <span aria-hidden="true">↓</span>
             </a>
             <a className="text-link" href="#nova-demo">
-              Demonstration <span aria-hidden="true">↓</span>
+              Try demo <span aria-hidden="true">↓</span>
             </a>
           </div>
         </div>

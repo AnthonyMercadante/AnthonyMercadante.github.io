@@ -5,11 +5,17 @@ import { featuredProjects, archiveCategories } from '../../data/projects';
 import { openMemory } from '../../data/openMemory';
 import { tikRune } from '../../data/tikRune';
 import { nova } from '../../data/nova';
+import { cloudShift } from '../../data/cloudShift';
+import { protein } from '../../data/protein';
+import { Demo, demos } from '../../data/demos';
+import { DemoLink } from '../../components/Demo';
 
 const descriptions: Record<string, string> = {
   Nova: nova.summary,
   TikRune: tikRune.summary,
   OpenMemory: openMemory.summary,
+  [cloudShift.name]: cloudShift.summary,
+  [protein.name]: protein.summary,
   AircraftIdentificationAI: 'Computer vision for historical aircraft identification.',
   'FlowChannel-XR': 'An open-channel water flow simulation for engineering education.',
   'nl2sql-poc': 'A proof of concept for natural language to SQL.',
@@ -17,9 +23,19 @@ const descriptions: Record<string, string> = {
 };
 const caseStudies: Record<string, string> = {
   Nova: nova.route,
+  TikRune: tikRune.route,
+  [cloudShift.name]: cloudShift.route,
+  [protein.name]: protein.route,
   OpenMemory: openMemory.route,
   AircraftIdentificationAI: '/AircraftIdentifierAI',
   'FlowChannel-XR': '/OpenFlowMachine',
+};
+
+const projectDemos: Record<string, Demo> = {
+  [nova.name]: demos.nova,
+  [tikRune.name]: demos.tikRune,
+  [cloudShift.name]: demos.cloudShift,
+  [protein.name]: demos.protein,
 };
 
 export default function Projects() {
@@ -43,7 +59,7 @@ export default function Projects() {
                 {String(i + 1).padStart(2, '0')}
               </span>
               <div className="repository-body">
-                {name === openMemory.name || name === nova.name ? (
+                {name === openMemory.name || url.startsWith('/') ? (
                   <Link to={caseStudies[name]} className="repository-title">
                     <h3>{name}</h3>
                     <span aria-hidden="true">→</span>
@@ -80,6 +96,7 @@ export default function Projects() {
                     Case study <span aria-hidden="true">→</span>
                   </Link>
                 )}
+                {projectDemos[name] && <DemoLink demo={projectDemos[name]} />}
                 {chapter && <StoryLink chapter={chapter} variant="inline" />}
               </div>
             </article>

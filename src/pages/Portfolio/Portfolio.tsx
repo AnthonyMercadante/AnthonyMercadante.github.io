@@ -6,6 +6,8 @@ import { featuredProjects, archiveCategories } from '../../data/projects';
 import { openMemory } from '../../data/openMemory';
 import { tikRune } from '../../data/tikRune';
 import { nova } from '../../data/nova';
+import { demos } from '../../data/demos';
+import { DemoIndex, DemoLink } from '../../components/Demo';
 
 const archivePhotos = ['the-workbench', 'metalworks-studio-6', 'xr-desk-day-one'].map(
   (slug) => photos[slug],
@@ -63,6 +65,7 @@ export default function Portfolio() {
           <Link to={nova.route} className="text-link featured-case-link">
             Explore the case study <span aria-hidden="true">→</span>
           </Link>
+          <DemoLink demo={demos.nova} />
         </div>
         <ol className="nova-feature-scope" aria-label="Nova engineering scope">
           <li>
@@ -126,6 +129,7 @@ export default function Portfolio() {
             Read about the research <span aria-hidden="true">↗</span>
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
+          <DemoLink demo={demos.tikRune} />
           <div className="featured-footnote">
             <span>Raethexn Technologies · In private development</span>
             <Link to={openMemory.route}>
@@ -151,6 +155,7 @@ export default function Portfolio() {
           ))}
         </nav>
       </div>
+      <DemoIndex />
       <Link to="/story" className="archive-invitation">
         <div className="archive-invitation-copy">
           <p className="eyebrow">The person behind the projects</p>

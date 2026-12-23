@@ -20,9 +20,26 @@ The portfolio features [Nova](https://anthonymercadante.github.io/Nova), an AI l
 
 The case study is based on the pushed OpenMemory implementation at [`6094a61`](https://github.com/Raethexn-Technologies/OpenMemory/tree/6094a61b4fc29fdc1bd7ad75c0238b8f91988943), reviewed September 23, 2026. Shared positioning and pinned source references live in `src/data/openMemory.ts`.
 
+## Interactive demos
+
+Four case studies include a demo. `src/data/demos.ts` lists each one with its link and a status label: interactive, simulated, prerecorded, or unavailable. `src/components/Demo.tsx` supplies the label, the disclosure line, and the loading and error messages.
+
+| Page | Status | What it uses |
+| --- | --- | --- |
+| `/Nova#nova-demo` | Simulated | A scripted meeting in `src/data/novaReplay.ts`, with invented people and records |
+| `/TikRune#tikrune-demo` | Simulated | An invented cocoa scenario in `src/data/cocoaScenario.ts` |
+| `/CloudShift#cloudshift-demo` | Prerecorded | CloudShift output for synthetic samples, in `src/data/cloudShiftBundle.json` |
+| `/ProteinViewer#protein-demo` | Interactive | PDB entry [1UBQ](https://www.rcsb.org/structure/1UBQ), unmodified, in `public/projects/protein/` |
+
+The demos need no account, key, or server, and they contact no outside service. Three.js and the protein file load only after a visitor opens the viewer. If WebGL or the file is unavailable, the page shows a still picture.
+
+To refresh the CloudShift data, run `node scripts/trim-cloudshift-bundle.mjs <path to demo-bundle.json>`. The script stops if any sample is not marked synthetic.
+
+PDB data files are available under CC0 1.0. The page credits the authors of the structure.
+
 ## Adding Nova demo assets
 
-The `/Nova` page currently shows an intentional recording-pending panel and three labelled capture slots, without media requests or inactive controls. To replace them:
+Below the simulated replay, the `/Nova` page shows an intentional recording-pending panel and three labelled capture slots, without media requests or inactive controls. To replace them:
 
 1. Record the sanitized, synthetic-data walkthrough described in Nova-Portfolio's `docs/DEMO.md`. Distinguish offline tool replay from live meeting voice.
 2. In `src/data/nova.ts`, set `novaMedia.demoVideo` to `{ embedUrl: 'https://www.youtube.com/embed/VIDEO_ID', title: 'Nova — lead intelligence and meeting automation' }`. Add an optional local `poster` URL. The existing player loads only after a click and uses YouTube's privacy-enhanced domain. Include accurate captions in the uploaded video.
@@ -62,6 +79,8 @@ Create a production build with:
 ```bash
 npm run build
 ```
+
+Run the tests once with `CI=true npm test`.
 
 The project is configured for GitHub Pages. The package scripts also include:
 

@@ -1,0 +1,817 @@
+{
+  "toolVersion": "1.0.0",
+  "pricesDated": "2026-12-22",
+  "samples": [
+    {
+      "id": "simple-api",
+      "title": "HTTP API with one Python function",
+      "summary": "One function serves two API Gateway HTTP routes. The tool maps it to a Cloud Run service and generates an adapter. It is the simplest case, and it still needs review.",
+      "readiness": "review_required",
+      "personDays": {
+        "low": 1.25,
+        "high": 5
+      },
+      "functions": [
+        {
+          "name": "HelloFunction",
+          "runtime": "python3.12"
+        }
+      ],
+      "mappings": [
+        {
+          "function": "HelloFunction",
+          "trigger": "api_gateway_http",
+          "identifier": "GET /hello",
+          "target": "Cloud Run service with HTTPS endpoint",
+          "migrationClass": "recommended",
+          "differences": [
+            "Auth model: API Gateway Lambda/Cognito authorizers must be reimplemented as Cloud Run IAM invoker bindings or custom middleware; no direct equivalent.",
+            "Request context: `event['requestContext']` shape differs between API Gateway payload format and Cloud Run HTTP headers; update handler to read the Cloud Run HTTP request directly.",
+            "Stage variables: API Gateway stage variables have no Cloud Run equivalent; replace with environment variables set per revision or deployment."
+          ],
+          "manualSteps": [
+            "Configure Cloud Run IAM invoker binding (or Cloud Armor policy) to restrict unauthenticated access.",
+            "Update handler signature to accept an HTTP request object via functions-framework or Flask rather than the Lambda `(event, context)` tuple.",
+            "Remap any custom domain through Cloud Run domain mapping or a GCP load balancer; API Gateway custom domain configuration does not transfer."
+          ]
+        },
+        {
+          "function": "HelloFunction",
+          "trigger": "api_gateway_http",
+          "identifier": "GET /hello/{name}",
+          "target": "Cloud Run service with HTTPS endpoint",
+          "migrationClass": "recommended",
+          "differences": [
+            "Auth model: API Gateway Lambda/Cognito authorizers must be reimplemented as Cloud Run IAM invoker bindings or custom middleware; no direct equivalent.",
+            "Request context: `event['requestContext']` shape differs between API Gateway payload format and Cloud Run HTTP headers; update handler to read the Cloud Run HTTP request directly.",
+            "Stage variables: API Gateway stage variables have no Cloud Run equivalent; replace with environment variables set per revision or deployment."
+          ],
+          "manualSteps": [
+            "Configure Cloud Run IAM invoker binding (or Cloud Armor policy) to restrict unauthenticated access.",
+            "Update handler signature to accept an HTTP request object via functions-framework or Flask rather than the Lambda `(event, context)` tuple.",
+            "Remap any custom domain through Cloud Run domain mapping or a GCP load balancer; API Gateway custom domain configuration does not transfer."
+          ]
+        }
+      ],
+      "risks": [],
+      "unsupported": [],
+      "iam": [
+        {
+          "function": "HelloFunction",
+          "roles": [
+            "roles/run.invoker"
+          ],
+          "manual": []
+        }
+      ],
+      "excerpts": [
+        {
+          "file": "terraform/main.tf",
+          "content": "resource \"google_cloud_run_v2_service\" \"hello_function\" {\n  name     = \"hello-function\"\n  location = var.region\n  project  = var.project\n\n  labels = {\n    environment = var.environment\n    managed_by  = \"lambdalift\"\n  }\n\n  template {\n    service_account = google_service_account.hello_function_sa.email\n\n    containers {\n      # LAMBDALIFT: replace with your built container image URI\n      image = \"gcr.io/${var.project}/hello-function:latest\"\n    }\n  }\n}\n"
+        },
+        {
+          "file": "adapters/hello_function_adapter.py",
+          "content": "@functions_framework.http\ndef handler(request: flask.Request) -> flask.Response:\n\n    # LAMBDALIFT: Cloud Run receives flask.Request, not an API Gateway proxy event dict.\n    # The event below approximates API Gateway Proxy Integration v1 (REST) shape.\n    # If the original handler expects v2 (HTTP API), it reads requestContext.http.method\n    # and requestContext.http.path instead of httpMethod/path -- update accordingly.\n\n    path_params = _extract_path_params(request.path)\n\n    event: dict[str, Any] = {\n        \"httpMethod\": request.method,\n        \"path\": request.path,\n        \"headers\": dict(request.headers),\n        \"queryStringParameters\": request.args.to_dict(flat=True) or None,\n        \"multiValueQueryStringParameters\": request.args.to_dict(flat=False) or None,\n        \"pathParameters\": path_params,\n        \"body\": request.get_data(as_text=True) or None,\n        \"isBase64Encoded\": False,\n        \"requestContext\": {},  # LAMBDALIFT: populate if the original handler reads requestContext fields\n    }\n    context = _LambdaContext()\n    result: dict[str, Any] = _original_handler(event, context)\n    # LAMBDALIFT: Lambda HTTP response shape: {\"statusCode\": int, \"headers\": dict, \"body\": str}\n    return flask.Response(\n        response=result.get(\"body\", \"\"),\n        status=result.get(\"statusCode\", 200),\n        headers=result.get(\"headers\", {}),\n    )\n"
+        }
+      ],
+      "costs": [
+        {
+          "id": "one-request-per-instance",
+          "title": "Each instance handles one request at a time",
+          "description": "Cloud Run keeps the Lambda model of one request per instance.",
+          "assumptions": [
+            "All usage values are illustrative. They were not measured on a real workload.",
+            "Lambda memory comes from the sample template. Each Google Cloud instance is assumed to have 1 vCPU and 512 MiB unless stated otherwise. Those are the documented Cloud Run service defaults. The generated Terraform sets neither value, and the defaults for Cloud Functions Gen2 may differ.",
+            "Durations are assumed and not benchmarked. Lambda allocates CPU in proportion to memory, so a CPU-bound handler could finish sooner on 1 vCPU than the same handler on a small Lambda function. That would lower the Google Cloud amount."
+          ],
+          "status": "comparable",
+          "totals": {
+            "aws_usd": 9.358312,
+            "gcp_usd": 28.394409
+          },
+          "low": {
+            "aws_usd": 4.679156,
+            "gcp_usd": 14.197205
+          },
+          "high": {
+            "aws_usd": 18.716624,
+            "gcp_usd": 56.788818
+          }
+        },
+        {
+          "id": "shared-instances",
+          "title": "Twenty requests share an instance",
+          "description": "The same traffic when the handler is safe to run concurrently and traffic is steady enough to reach an average of 20 requests per busy instance.",
+          "assumptions": [
+            "All usage values are illustrative. They were not measured on a real workload.",
+            "Lambda memory comes from the sample template. Each Google Cloud instance is assumed to have 1 vCPU and 512 MiB unless stated otherwise. Those are the documented Cloud Run service defaults. The generated Terraform sets neither value, and the defaults for Cloud Functions Gen2 may differ.",
+            "Durations are assumed and not benchmarked. Lambda allocates CPU in proportion to memory, so a CPU-bound handler could finish sooner on 1 vCPU than the same handler on a small Lambda function. That would lower the Google Cloud amount.",
+            "Average concurrency of 20 must be confirmed by a load test. Lambda handlers are often written without concurrent use in mind."
+          ],
+          "status": "comparable",
+          "totals": {
+            "aws_usd": 9.358312,
+            "gcp_usd": 4.406909
+          },
+          "low": {
+            "aws_usd": 4.679156,
+            "gcp_usd": 2.203455
+          },
+          "high": {
+            "aws_usd": 18.716624,
+            "gcp_usd": 8.813818
+          }
+        },
+        {
+          "id": "low-volume-with-free-tier",
+          "title": "Low volume with free allowances",
+          "description": "A small service in accounts whose free allowances are otherwise unused.",
+          "assumptions": [
+            "All usage values are illustrative. They were not measured on a real workload.",
+            "Lambda memory comes from the sample template. Each Google Cloud instance is assumed to have 1 vCPU and 512 MiB unless stated otherwise. Those are the documented Cloud Run service defaults. The generated Terraform sets neither value, and the defaults for Cloud Functions Gen2 may differ.",
+            "Durations are assumed and not benchmarked. Lambda allocates CPU in proportion to memory, so a CPU-bound handler could finish sooner on 1 vCPU than the same handler on a small Lambda function. That would lower the Google Cloud amount."
+          ],
+          "status": "comparable",
+          "totals": {
+            "aws_usd": 0.2,
+            "gcp_usd": 0
+          },
+          "low": {
+            "aws_usd": 0.1,
+            "gcp_usd": 0
+          },
+          "high": {
+            "aws_usd": 0.4,
+            "gcp_usd": 0
+          }
+        }
+      ],
+      "validation": {
+        "terraform": "passed",
+        "notValidated": [
+          "terraform plan and terraform apply were not run.",
+          "The adapters were parsed but not executed.",
+          "Nothing was deployed, and behaviour on Google Cloud was not compared with AWS."
+        ]
+      }
+    },
+    {
+      "id": "sqs-worker",
+      "title": "Queue worker",
+      "summary": "One function consumes an SQS queue in batches. The tool maps the queue to Pub/Sub and the worker to Cloud Functions Gen2, which changes the invocation model.",
+      "readiness": "review_required",
+      "personDays": {
+        "low": 1.5,
+        "high": 6
+      },
+      "functions": [
+        {
+          "name": "processOrder",
+          "runtime": "python3.12"
+        }
+      ],
+      "mappings": [
+        {
+          "function": "processOrder",
+          "trigger": "sqs",
+          "identifier": "arn:aws:sqs:us-east-1:111122223333:orders-queue",
+          "target": "Cloud Pub/Sub topic + Cloud Functions Gen2 (CloudEvent trigger)",
+          "migrationClass": "recommended",
+          "differences": [
+            "Invocation model: SQS Lambda trigger uses batch polling (1-10 messages per invocation via `event['Records']`). Cloud Functions Gen2 with a Pub/Sub trigger receives one CloudEvent per invocation; there is no built-in batching. High-throughput workloads may see more function invocations.",
+            "FIFO ordering: SQS FIFO queues guarantee strict per-message-group ordering. Pub/Sub ordering requires an ordering key on every published message plus an ordered subscription; this is not the default and must be explicitly configured.",
+            "Dead-letter queue: SQS DLQ is configured via `RedrivePolicy` with a max receive count. Pub/Sub equivalent is a dead-letter topic with `max_delivery_attempts`; configure both the dead-letter topic and the subscription separately in Terraform.",
+            "Payload shape: SQS delivers `event['Records'][N]['body']` (string). Cloud Functions Gen2 receives a CloudEvent; the message body is `base64.b64decode(cloud_event.data['message']['data'])`. Handler must be updated to use the functions-framework CloudEvent signature.",
+            "Cloud Tasks alternative: if SQS is used as an HTTP task dispatcher (tasks carry per-task retry policies, schedules, or target URLs), Cloud Tasks is a better fit than Pub/Sub. Assess the queue's usage pattern before committing to Pub/Sub."
+          ],
+          "manualSteps": [
+            "Create a Pub/Sub topic in Terraform and configure a Cloud Functions Gen2 Eventarc trigger on it (generated in Phase 2B). Create a dedicated Eventarc trigger service account and grant it `roles/eventarc.eventReceiver` (to receive Pub/Sub events) and `roles/run.invoker` (to invoke the underlying Cloud Run service backing the function).",
+            "Update the handler to use the functions-framework CloudEvent signature and decode the message body: `import base64; body = base64.b64decode(cloud_event.data['message']['data'])`.",
+            "If the SQS queue had a DLQ, create a Pub/Sub dead-letter topic and set `max_delivery_attempts` on the subscription.",
+            "If FIFO ordering was required, enable message ordering on the Pub/Sub topic and set a stable ordering key in the publisher."
+          ]
+        }
+      ],
+      "risks": [],
+      "unsupported": [],
+      "iam": [
+        {
+          "function": "processOrder",
+          "roles": [
+            "roles/eventarc.eventReceiver",
+            "roles/pubsub.subscriber"
+          ],
+          "manual": []
+        }
+      ],
+      "excerpts": [
+        {
+          "file": "terraform/pubsub.tf",
+          "content": "resource \"google_pubsub_topic\" \"process_order_pubsub_topic\" {\n  name    = \"process-order-pubsub-topic\"\n  project = var.project\n\n  labels = {\n    environment = var.environment\n    managed_by  = \"lambdalift\"\n  }\n}\n"
+        },
+        {
+          "file": "terraform/main.tf",
+          "content": "resource \"google_cloudfunctions2_function\" \"process_order\" {\n  name     = \"process-order\"\n  location = var.region\n  project  = var.project\n\n  labels = {\n    environment = var.environment\n    managed_by  = \"lambdalift\"\n  }\n\n  build_config {\n    runtime     = \"python312\"\n    entry_point = \"handler\"\n\n    source {\n      storage_source {\n        # LAMBDALIFT: set to your deployment archive bucket and object path\n        bucket = \"LAMBDALIFT_PLACEHOLDER_bucket\"\n        object = \"LAMBDALIFT_PLACEHOLDER_object\"\n      }\n    }\n  }\n\n  service_config {\n    service_account_email = google_service_account.process_order_sa.email\n  }\n\n  event_trigger {\n    event_type            = \"google.cloud.pubsub.topic.v1.messagePublished\"\n    pubsub_topic          = google_pubsub_topic.process_order_pubsub_topic.id\n    retry_policy          = \"RETRY_POLICY_RETRY\"\n    service_account_email = google_service_account.process_order_trigger_sa.email\n    trigger_region        = var.region\n  }\n}\n"
+        },
+        {
+          "file": "adapters/process_order_adapter.py",
+          "content": "@functions_framework.cloud_event\ndef handler(cloud_event: CloudEvent) -> None:\n    # LAMBDALIFT: Pub/Sub delivers messages as CloudEvents.\n    # cloud_event.data contains {\"message\": {\"data\": <base64-encoded message body>}}\n    # The SQS Records[] structure below approximates what the original handler expects.\n    # Semantic differences: push vs pull delivery, no FIFO ordering, no receipt handle,\n    # attributes are not preserved in Pub/Sub.\n    raw: str = cloud_event.data.get(\"message\", {}).get(\"data\", \"\")\n    body: str = base64.b64decode(raw).decode(\"utf-8\") if raw else \"\"\n    event: dict[str, Any] = {\n        \"Records\": [\n            {\n                \"messageId\": cloud_event.id,\n                \"receiptHandle\": \"\",  # LAMBDALIFT: no equivalent; Pub/Sub acks on successful return\n                \"body\": body,\n                \"attributes\": {},  # LAMBDALIFT: SQS message attributes are not preserved in Pub/Sub\n                \"messageAttributes\": {},\n                \"eventSource\": \"aws:sqs\",  # LAMBDALIFT: placeholder; no longer accurate\n                \"eventSourceARN\": \"\",  # LAMBDALIFT: no GCP equivalent\n            }\n        ]\n    }\n    context = _LambdaContext()\n    _original_handler(event, context)\n"
+        }
+      ],
+      "costs": [
+        {
+          "id": "ten-million-messages",
+          "title": "Ten million messages per month",
+          "description": "Small messages with a 2 percent retry rate.",
+          "assumptions": [
+            "All usage values are illustrative. They were not measured on a real workload.",
+            "Lambda memory comes from the sample template. Each Google Cloud instance is assumed to have 1 vCPU and 512 MiB unless stated otherwise. Those are the documented Cloud Run service defaults. The generated Terraform sets neither value, and the defaults for Cloud Functions Gen2 may differ.",
+            "Durations are assumed and not benchmarked. Lambda allocates CPU in proportion to memory, so a CPU-bound handler could finish sooner on 1 vCPU than the same handler on a small Lambda function. That would lower the Google Cloud amount.",
+            "Lambda processes 10 messages per invocation. The generated Pub/Sub trigger delivers one message per request, so Google Cloud handles ten times as many invocations of shorter length."
+          ],
+          "status": "comparable",
+          "totals": {
+            "aws_usd": 8.420007,
+            "gcp_usd": 31.340017
+          },
+          "low": {
+            "aws_usd": 4.210003,
+            "gcp_usd": 15.670009
+          },
+          "high": {
+            "aws_usd": 16.840014,
+            "gcp_usd": 62.680035
+          }
+        },
+        {
+          "id": "duration-unknown",
+          "title": "No duration measurement",
+          "description": "The same volume when nobody has measured the handler. The estimator reports the gap and gives no total.",
+          "assumptions": [
+            "All usage values are illustrative. They were not measured on a real workload.",
+            "Lambda memory comes from the sample template. Each Google Cloud instance is assumed to have 1 vCPU and 512 MiB unless stated otherwise. Those are the documented Cloud Run service defaults. The generated Terraform sets neither value, and the defaults for Cloud Functions Gen2 may differ.",
+            "Durations are assumed and not benchmarked. Lambda allocates CPU in proportion to memory, so a CPU-bound handler could finish sooner on 1 vCPU than the same handler on a small Lambda function. That would lower the Google Cloud amount.",
+            "Lambda processes 10 messages per invocation. The generated Pub/Sub trigger delivers one message per request, so Google Cloud handles ten times as many invocations of shorter length."
+          ],
+          "status": "missing_input",
+          "totals": null,
+          "low": null,
+          "high": null
+        }
+      ],
+      "validation": {
+        "terraform": "passed",
+        "notValidated": [
+          "terraform plan and terraform apply were not run.",
+          "The adapters were parsed but not executed.",
+          "Nothing was deployed, and behaviour on Google Cloud was not compared with AWS."
+        ]
+      }
+    },
+    {
+      "id": "scheduled-worker",
+      "title": "Scheduled jobs and an alert listener",
+      "summary": "Two functions run on schedules and one listens to an SNS topic. The tool maps them to Cloud Scheduler, Cloud Run and Pub/Sub.",
+      "readiness": "review_required",
+      "personDays": {
+        "low": 4.5,
+        "high": 18
+      },
+      "functions": [
+        {
+          "name": "DailyReportFunction",
+          "runtime": "python3.12"
+        },
+        {
+          "name": "HourlyMetricsFunction",
+          "runtime": "python3.12"
+        },
+        {
+          "name": "AlertListenerFunction",
+          "runtime": "python3.12"
+        }
+      ],
+      "mappings": [
+        {
+          "function": "DailyReportFunction",
+          "trigger": "cloudwatch_scheduled",
+          "identifier": "rate(1 day)",
+          "target": "Cloud Scheduler job → HTTP POST to Cloud Run endpoint",
+          "migrationClass": "recommended",
+          "differences": [
+            "Cron expression format: AWS uses a 6-field cron (seconds minutes hours day-of-month month day-of-week year). Cloud Scheduler uses standard 5-field Unix cron (minutes hours day-of-month month day-of-week); seconds and year fields are not supported. Review and convert the schedule expression.",
+            "Rate expressions: AWS `rate(5 minutes)` has no Cloud Scheduler equivalent; convert to a cron expression (e.g., `*/5 * * * *`).",
+            "Invocation model: CloudWatch Events invokes Lambda directly with a JSON event payload. Cloud Scheduler sends an HTTP POST to a Cloud Run endpoint or publishes to a Pub/Sub topic. The handler must be adapted to an HTTP or CloudEvent entrypoint; it will no longer receive the raw CloudWatch event.",
+            "Payload: CloudWatch scheduled events include `source`, `detail-type`, and `detail` fields. Cloud Scheduler sends a configurable body string (JSON-encodable); the handler must be updated to parse this body.",
+            "Retry behavior: CloudWatch Events does not retry on Lambda invocation failure by default (async invocation; Lambda has its own retry config). Cloud Scheduler retries the HTTP call based on configurable retry settings (max_retry_count, min_backoff, max_backoff).",
+            "Timezone: AWS cron schedules run in UTC only. Cloud Scheduler supports any IANA timezone (e.g., America/New_York). Review whether a timezone shift is needed."
+          ],
+          "manualSteps": [
+            "Convert the CloudWatch rate() or cron() expression to a 5-field Unix cron expression for Cloud Scheduler. Test the expression at crontab.guru.",
+            "Update the handler to accept an HTTP POST (Cloud Run) or Pub/Sub CloudEvent (Cloud Functions). Remove any CloudWatch event schema parsing.",
+            "Set the Cloud Scheduler job's body and headers to pass any context the function requires (e.g., a JSON payload identifying the scheduled job).",
+            "Configure retry settings on the Cloud Scheduler job if the function must not be skipped on transient failures."
+          ]
+        },
+        {
+          "function": "HourlyMetricsFunction",
+          "trigger": "cloudwatch_scheduled",
+          "identifier": "cron(0 * * * ? *)",
+          "target": "Cloud Scheduler job → HTTP POST to Cloud Run endpoint",
+          "migrationClass": "recommended",
+          "differences": [
+            "Cron expression format: AWS uses a 6-field cron (seconds minutes hours day-of-month month day-of-week year). Cloud Scheduler uses standard 5-field Unix cron (minutes hours day-of-month month day-of-week); seconds and year fields are not supported. Review and convert the schedule expression.",
+            "Rate expressions: AWS `rate(5 minutes)` has no Cloud Scheduler equivalent; convert to a cron expression (e.g., `*/5 * * * *`).",
+            "Invocation model: CloudWatch Events invokes Lambda directly with a JSON event payload. Cloud Scheduler sends an HTTP POST to a Cloud Run endpoint or publishes to a Pub/Sub topic. The handler must be adapted to an HTTP or CloudEvent entrypoint; it will no longer receive the raw CloudWatch event.",
+            "Payload: CloudWatch scheduled events include `source`, `detail-type`, and `detail` fields. Cloud Scheduler sends a configurable body string (JSON-encodable); the handler must be updated to parse this body.",
+            "Retry behavior: CloudWatch Events does not retry on Lambda invocation failure by default (async invocation; Lambda has its own retry config). Cloud Scheduler retries the HTTP call based on configurable retry settings (max_retry_count, min_backoff, max_backoff).",
+            "Timezone: AWS cron schedules run in UTC only. Cloud Scheduler supports any IANA timezone (e.g., America/New_York). Review whether a timezone shift is needed."
+          ],
+          "manualSteps": [
+            "Convert the CloudWatch rate() or cron() expression to a 5-field Unix cron expression for Cloud Scheduler. Test the expression at crontab.guru.",
+            "Update the handler to accept an HTTP POST (Cloud Run) or Pub/Sub CloudEvent (Cloud Functions). Remove any CloudWatch event schema parsing.",
+            "Set the Cloud Scheduler job's body and headers to pass any context the function requires (e.g., a JSON payload identifying the scheduled job).",
+            "Configure retry settings on the Cloud Scheduler job if the function must not be skipped on transient failures."
+          ]
+        },
+        {
+          "function": "AlertListenerFunction",
+          "trigger": "sns",
+          "identifier": "arn:aws:sns:us-east-1:123456789012:ops-alerts",
+          "target": "Cloud Pub/Sub topic with push subscription → Cloud Functions Gen2 or Cloud Run",
+          "migrationClass": "recommended",
+          "differences": [
+            "Fan-out model: SNS fans out to multiple subscriber types (Lambda, SQS, HTTP, email). Pub/Sub uses multiple subscriptions on the same topic. The Lambda subscriber becomes a Cloud Function/Cloud Run subscriber; other subscribers must be migrated independently.",
+            "Filter policies: SNS filter policies match on message attributes using string-value or numeric conditions. Pub/Sub subscription filters use a different attribute-filter syntax (CEL-based). Existing filter logic must be rewritten.",
+            "Message attributes: SNS message attributes have explicit data types (String, Number, Binary). Pub/Sub message attributes are string key-value pairs only. Type-encoded attributes must be re-encoded by the publisher.",
+            "Payload shape: SNS delivers `event['Records'][N]['Sns']['Message']`. Pub/Sub delivers the message body via CloudEvent; the payload is `base64.b64decode(cloud_event.data['message']['data'])`.",
+            "Dead-letter: SNS does not have a native DLQ; failed Lambda invocations use an async invocation DLQ on the Lambda side. Pub/Sub uses a dead-letter topic on the subscription with `max_delivery_attempts`. Configure both.",
+            "Raw message delivery: SNS 'raw message delivery' skips the SNS JSON envelope. Pub/Sub has no equivalent toggle; the publisher controls the payload format."
+          ],
+          "manualSteps": [
+            "Create a Pub/Sub topic and configure a subscription targeting your Cloud Function (Eventarc trigger) or Cloud Run service. Grant the subscription service account `roles/eventarc.eventReceiver` and `roles/run.invoker`.",
+            "Update the handler to decode the Pub/Sub message body: `import base64; body = base64.b64decode(cloud_event.data['message']['data'])`.",
+            "Rewrite any SNS filter policies as Pub/Sub subscription filter expressions using CEL attribute syntax (e.g., `attributes.event_type = \"order.placed\"`).",
+            "Migrate other SNS subscriber types (SQS, HTTP, email) to their GCP equivalents separately; this tool only migrates the Lambda subscriber path."
+          ]
+        }
+      ],
+      "risks": [],
+      "unsupported": [],
+      "iam": [
+        {
+          "function": "DailyReportFunction",
+          "roles": [
+            "roles/cloudscheduler.jobRunner",
+            "roles/storage.objectCreator",
+            "roles/storage.objectViewer"
+          ],
+          "manual": []
+        },
+        {
+          "function": "HourlyMetricsFunction",
+          "roles": [
+            "roles/cloudscheduler.jobRunner",
+            "roles/datastore.user"
+          ],
+          "manual": []
+        },
+        {
+          "function": "AlertListenerFunction",
+          "roles": [
+            "roles/eventarc.eventReceiver",
+            "roles/pubsub.subscriber"
+          ],
+          "manual": []
+        }
+      ],
+      "excerpts": [
+        {
+          "file": "terraform/triggers.tf",
+          "content": "resource \"google_cloud_scheduler_job\" \"daily_report_function_scheduler_job\" {\n  name        = \"daily-report-function-scheduler-job\"\n  description = \"LambdaLift-generated scheduler job for daily-report-function\"\n  schedule    = \"*/5 * * * *\" # REPLACE with converted cron expression\n  time_zone   = \"UTC\"\n\n  retry_config {\n    retry_count          = 3\n    min_backoff_duration = \"5s\"\n    max_backoff_duration = \"60s\"\n  }\n\n  http_target {\n    uri         = google_cloud_run_v2_service.daily_report_function.uri\n    http_method = \"POST\"\n\n    oidc_token {\n      # LAMBDALIFT: Use trigger_sa (which holds roles/run.invoker) to authenticate\n      # Cloud Scheduler → Cloud Run invocations. The runtime _sa is the function\n      # identity and must not be granted run.invoker on itself.\n      service_account_email = google_service_account.daily_report_function_trigger_sa.email\n      audience              = google_cloud_run_v2_service.daily_report_function.uri\n    }\n\n    headers = {\n      \"Content-Type\" = \"application/json\"\n    }\n\n    body = base64encode(jsonencode({\n      source   = \"google.cloud.scheduler.job.v1.executed\"\n      job_name = \"daily-report-function-scheduler-job\"\n    }))\n  }\n}\n"
+        },
+        {
+          "file": "adapters/daily_report_function_adapter.py",
+          "content": "@functions_framework.http\ndef handler(request: flask.Request) -> flask.Response:\n    # LAMBDALIFT: Cloud Scheduler sends an HTTP POST to invoke this function.\n    # We reconstruct a CloudWatch scheduled event shape for the original handler.\n    now = datetime.now(tz=UTC).strftime(\"%Y-%m-%dT%H:%M:%SZ\")\n    event: dict[str, Any] = {\n        \"version\": \"0\",\n        \"id\": request.headers.get(\"X-Cloud-Scheduler-JobName\", \"unknown\"),\n        \"detail-type\": \"Scheduled Event\",\n        \"source\": \"aws.events\",  # LAMBDALIFT: placeholder; source is Cloud Scheduler\n        \"account\": \"\",  # LAMBDALIFT: no GCP equivalent\n        \"time\": now,\n        \"region\": \"\",  # LAMBDALIFT: no GCP equivalent\n        \"resources\": [],  # LAMBDALIFT: CloudWatch rule ARN; no GCP equivalent\n        \"detail\": {},\n    }\n    context = _LambdaContext()\n    _original_handler(event, context)\n    return flask.Response(status=200)\n"
+        }
+      ],
+      "costs": [
+        {
+          "id": "daily-and-hourly",
+          "title": "Daily report, hourly metrics and 1,000 alerts",
+          "description": "No official price for EventBridge scheduled rules was found, so the comparison has no total.",
+          "assumptions": [
+            "All usage values are illustrative. They were not measured on a real workload.",
+            "Lambda memory comes from the sample template. Each Google Cloud instance is assumed to have 1 vCPU and 512 MiB unless stated otherwise. Those are the documented Cloud Run service defaults. The generated Terraform sets neither value, and the defaults for Cloud Functions Gen2 may differ.",
+            "Durations are assumed and not benchmarked. Lambda allocates CPU in proportion to memory, so a CPU-bound handler could finish sooner on 1 vCPU than the same handler on a small Lambda function. That would lower the Google Cloud amount."
+          ],
+          "status": "missing_price",
+          "totals": null,
+          "low": null,
+          "high": null
+        }
+      ],
+      "validation": {
+        "terraform": "passed",
+        "notValidated": [
+          "terraform plan and terraform apply were not run.",
+          "The adapters were parsed but not executed.",
+          "Nothing was deployed, and behaviour on Google Cloud was not compared with AWS."
+        ]
+      }
+    },
+    {
+      "id": "multi-trigger",
+      "title": "API, queue and file processing",
+      "summary": "Three functions use an HTTP API, a queue and object-created events. The generated package mixes Cloud Run and Cloud Functions Gen2.",
+      "readiness": "review_required",
+      "personDays": {
+        "low": 4.25,
+        "high": 17
+      },
+      "functions": [
+        {
+          "name": "IngestApiFunction",
+          "runtime": "python3.12"
+        },
+        {
+          "name": "WorkerFunction",
+          "runtime": "python3.12"
+        },
+        {
+          "name": "ThumbnailerFunction",
+          "runtime": "python3.12"
+        }
+      ],
+      "mappings": [
+        {
+          "function": "IngestApiFunction",
+          "trigger": "api_gateway_http",
+          "identifier": "POST /ingest",
+          "target": "Cloud Run service with HTTPS endpoint",
+          "migrationClass": "recommended",
+          "differences": [
+            "Auth model: API Gateway Lambda/Cognito authorizers must be reimplemented as Cloud Run IAM invoker bindings or custom middleware; no direct equivalent.",
+            "Request context: `event['requestContext']` shape differs between API Gateway payload format and Cloud Run HTTP headers; update handler to read the Cloud Run HTTP request directly.",
+            "Stage variables: API Gateway stage variables have no Cloud Run equivalent; replace with environment variables set per revision or deployment."
+          ],
+          "manualSteps": [
+            "Configure Cloud Run IAM invoker binding (or Cloud Armor policy) to restrict unauthenticated access.",
+            "Update handler signature to accept an HTTP request object via functions-framework or Flask rather than the Lambda `(event, context)` tuple.",
+            "Remap any custom domain through Cloud Run domain mapping or a GCP load balancer; API Gateway custom domain configuration does not transfer."
+          ]
+        },
+        {
+          "function": "WorkerFunction",
+          "trigger": "sqs",
+          "identifier": "JobQueue.Arn",
+          "target": "Cloud Pub/Sub topic + Cloud Functions Gen2 (CloudEvent trigger)",
+          "migrationClass": "recommended",
+          "differences": [
+            "Invocation model: SQS Lambda trigger uses batch polling (1-10 messages per invocation via `event['Records']`). Cloud Functions Gen2 with a Pub/Sub trigger receives one CloudEvent per invocation; there is no built-in batching. High-throughput workloads may see more function invocations.",
+            "FIFO ordering: SQS FIFO queues guarantee strict per-message-group ordering. Pub/Sub ordering requires an ordering key on every published message plus an ordered subscription; this is not the default and must be explicitly configured.",
+            "Dead-letter queue: SQS DLQ is configured via `RedrivePolicy` with a max receive count. Pub/Sub equivalent is a dead-letter topic with `max_delivery_attempts`; configure both the dead-letter topic and the subscription separately in Terraform.",
+            "Payload shape: SQS delivers `event['Records'][N]['body']` (string). Cloud Functions Gen2 receives a CloudEvent; the message body is `base64.b64decode(cloud_event.data['message']['data'])`. Handler must be updated to use the functions-framework CloudEvent signature.",
+            "Cloud Tasks alternative: if SQS is used as an HTTP task dispatcher (tasks carry per-task retry policies, schedules, or target URLs), Cloud Tasks is a better fit than Pub/Sub. Assess the queue's usage pattern before committing to Pub/Sub."
+          ],
+          "manualSteps": [
+            "Create a Pub/Sub topic in Terraform and configure a Cloud Functions Gen2 Eventarc trigger on it (generated in Phase 2B). Create a dedicated Eventarc trigger service account and grant it `roles/eventarc.eventReceiver` (to receive Pub/Sub events) and `roles/run.invoker` (to invoke the underlying Cloud Run service backing the function).",
+            "Update the handler to use the functions-framework CloudEvent signature and decode the message body: `import base64; body = base64.b64decode(cloud_event.data['message']['data'])`.",
+            "If the SQS queue had a DLQ, create a Pub/Sub dead-letter topic and set `max_delivery_attempts` on the subscription.",
+            "If FIFO ordering was required, enable message ordering on the Pub/Sub topic and set a stable ordering key in the publisher."
+          ]
+        },
+        {
+          "function": "ThumbnailerFunction",
+          "trigger": "s3",
+          "identifier": "UploadBucket",
+          "target": "Eventarc trigger on Cloud Storage bucket",
+          "migrationClass": "recommended",
+          "differences": [
+            "Payload shape: S3 delivers `event['Records'][0]['s3']` with bucket name and object key. Eventarc delivers a CloudEvent with `data.bucket` and `data.name`; the handler must be updated to read the CloudEvent payload (functions-framework provides it as the first argument).",
+            "Event type names: `s3:ObjectCreated:*` maps to `google.cloud.storage.object.v1.finalized`; `s3:ObjectRemoved:*` maps to `google.cloud.storage.object.v1.deleted`. Update Eventarc trigger filter and any handler branches that check the event type string.",
+            "Object filtering: S3 prefix/suffix filters map to Eventarc path pattern filters, but the regex dialect differs. Verify that filter expressions transfer correctly, especially for patterns with wildcards.",
+            "S3 Intelligent-Tiering and Replication events have no Eventarc equivalent; omit those event types or redesign the workflow if they are in use.",
+            "Delivery latency: Eventarc via Cloud Storage notifications is near-real-time but may add a few seconds of additional latency compared to S3 event notifications. Validate against any SLA requirements."
+          ],
+          "manualSteps": [
+            "Create the Cloud Storage bucket and Eventarc trigger in Terraform (generated in Phase 2B); grant the Cloud Functions / Cloud Run service account `roles/eventarc.eventReceiver`.",
+            "Update the handler to accept a CloudEvent object as the first argument via the functions-framework: `def handler(cloud_event): bucket = cloud_event.data['bucket']`.",
+            "Verify object name filter patterns: convert S3 prefix/suffix filters to Eventarc path pattern filters and test with representative object names.",
+            "Replace S3 event type constants (`s3:ObjectCreated:*`) with the corresponding Eventarc type strings in any handler logic that branches on event type."
+          ]
+        }
+      ],
+      "risks": [],
+      "unsupported": [],
+      "iam": [
+        {
+          "function": "IngestApiFunction",
+          "roles": [
+            "roles/run.invoker"
+          ],
+          "manual": []
+        },
+        {
+          "function": "WorkerFunction",
+          "roles": [
+            "roles/eventarc.eventReceiver",
+            "roles/pubsub.subscriber"
+          ],
+          "manual": []
+        },
+        {
+          "function": "ThumbnailerFunction",
+          "roles": [
+            "roles/eventarc.eventReceiver",
+            "roles/storage.objectViewer"
+          ],
+          "manual": []
+        }
+      ],
+      "excerpts": [
+        {
+          "file": "terraform/main.tf",
+          "content": "resource \"google_cloudfunctions2_function\" \"thumbnailer_function\" {\n  name     = \"thumbnailer-function\"\n  location = var.region\n  project  = var.project\n\n  labels = {\n    environment = var.environment\n    managed_by  = \"lambdalift\"\n  }\n\n  build_config {\n    runtime     = \"python312\"\n    entry_point = \"handler\"\n\n    source {\n      storage_source {\n        # LAMBDALIFT: set to your deployment archive bucket and object path\n        bucket = \"LAMBDALIFT_PLACEHOLDER_bucket\"\n        object = \"LAMBDALIFT_PLACEHOLDER_object\"\n      }\n    }\n  }\n\n  service_config {\n    service_account_email = google_service_account.thumbnailer_function_sa.email\n  }\n\n  event_trigger {\n    event_type            = \"google.cloud.storage.object.v1.finalized\"\n    service_account_email = google_service_account.thumbnailer_function_trigger_sa.email\n    trigger_region        = var.region\n\n    event_filters {\n      attribute = \"bucket\"\n      value     = google_storage_bucket.thumbnailer_function_storage_bucket.name\n    }\n  }\n}\n"
+        },
+        {
+          "file": "terraform/service_accounts.tf",
+          "content": "resource \"google_project_iam_member\" \"worker_function_run_invoker\" {\n  member  = \"serviceAccount:${google_service_account.worker_function_trigger_sa.email}\"\n  project = var.project\n  role    = \"roles/run.invoker\"\n}\n"
+        },
+        {
+          "file": "adapters/thumbnailer_function_adapter.py",
+          "content": "@functions_framework.cloud_event\ndef handler(cloud_event: CloudEvent) -> None:\n    # LAMBDALIFT: Cloud Storage delivers object events as CloudEvents via Eventarc.\n    # cloud_event.data is a StorageObjectData dict:\n    #   {\"name\": <object key>, \"bucket\": <bucket name>, \"size\": <int>, \"etag\": <str>, ...}\n    # The S3 Records[] structure below approximates what the original handler expects.\n    # Semantic differences: event payload schema differs, event type names differ,\n    # object filtering regex vs S3 filter rules, latency characteristics differ.\n    event: dict[str, Any] = {\n        \"Records\": [\n            {\n                \"eventSource\": \"aws:s3\",  # LAMBDALIFT: placeholder; no longer accurate\n                \"eventName\": \"ObjectCreated:Put\",  # LAMBDALIFT: map cloud_event.type if the handler branches on event name\n                \"s3\": {\n                    \"bucket\": {\n                        \"name\": cloud_event.data.get(\"bucket\", \"\"),\n                        \"arn\": \"\",  # LAMBDALIFT: no bucket ARN concept in Cloud Storage\n                    },\n                    \"object\": {\n                        \"key\": cloud_event.data.get(\"name\", \"\"),  # LAMBDALIFT: GCS \"name\" = S3 \"key\"\n                        \"size\": cloud_event.data.get(\"size\", 0),\n                        \"etag\": cloud_event.data.get(\"etag\", \"\"),\n                        \"eTag\": cloud_event.data.get(\"etag\", \"\"),  # LAMBDALIFT: S3 uses eTag (capital T)\n                    },\n                },\n            }\n        ]\n    }\n    context = _LambdaContext()\n    _original_handler(event, context)\n"
+        }
+      ],
+      "costs": [
+        {
+          "id": "steady-traffic",
+          "title": "Steady traffic with 200 GiB of stored objects",
+          "description": "All three functions with one request per instance.",
+          "assumptions": [
+            "All usage values are illustrative. They were not measured on a real workload.",
+            "Lambda memory comes from the sample template. Each Google Cloud instance is assumed to have 1 vCPU and 512 MiB unless stated otherwise. Those are the documented Cloud Run service defaults. The generated Terraform sets neither value, and the defaults for Cloud Functions Gen2 may differ.",
+            "Durations are assumed and not benchmarked. Lambda allocates CPU in proportion to memory, so a CPU-bound handler could finish sooner on 1 vCPU than the same handler on a small Lambda function. That would lower the Google Cloud amount.",
+            "The worker receives 5 messages per Lambda invocation and one per Google Cloud request.",
+            "The thumbnailer keeps its 1,024 MB on Google Cloud."
+          ],
+          "status": "comparable",
+          "totals": {
+            "aws_usd": 30.648361,
+            "gcp_usd": 51.540104
+          },
+          "low": {
+            "aws_usd": 17.624181,
+            "gcp_usd": 27.770033
+          },
+          "high": {
+            "aws_usd": 56.696723,
+            "gcp_usd": 99.080246
+          }
+        },
+        {
+          "id": "half-a-vcpu",
+          "title": "Thumbnailer on half a vCPU",
+          "description": "The same traffic with the thumbnailer limited to 0.5 vCPU and unchanged duration.",
+          "assumptions": [
+            "All usage values are illustrative. They were not measured on a real workload.",
+            "Lambda memory comes from the sample template. Each Google Cloud instance is assumed to have 1 vCPU and 512 MiB unless stated otherwise. Those are the documented Cloud Run service defaults. The generated Terraform sets neither value, and the defaults for Cloud Functions Gen2 may differ.",
+            "Durations are assumed and not benchmarked. Lambda allocates CPU in proportion to memory, so a CPU-bound handler could finish sooner on 1 vCPU than the same handler on a small Lambda function. That would lower the Google Cloud amount.",
+            "The worker receives 5 messages per Lambda invocation and one per Google Cloud request.",
+            "Unchanged duration on half a vCPU is optimistic for image processing. It must be measured."
+          ],
+          "status": "comparable",
+          "totals": {
+            "aws_usd": 30.648361,
+            "gcp_usd": 40.632104
+          },
+          "low": {
+            "aws_usd": 17.624181,
+            "gcp_usd": 22.316033
+          },
+          "high": {
+            "aws_usd": 56.696723,
+            "gcp_usd": 77.264246
+          }
+        }
+      ],
+      "validation": {
+        "terraform": "passed",
+        "notValidated": [
+          "terraform plan and terraform apply were not run.",
+          "The adapters were parsed but not executed.",
+          "Nothing was deployed, and behaviour on Google Cloud was not compared with AWS."
+        ]
+      }
+    },
+    {
+      "id": "order-events",
+      "title": "Order pipeline that cannot be migrated automatically",
+      "summary": "Only one of four functions has a clear path. The others use DynamoDB Streams, a VPC attachment, and a Cognito hook written in Node.js.",
+      "readiness": "blocked",
+      "personDays": {
+        "low": 11.75,
+        "high": 41
+      },
+      "functions": [
+        {
+          "name": "OrderStatusFunction",
+          "runtime": "python3.12"
+        },
+        {
+          "name": "OrderStreamFunction",
+          "runtime": "python3.12"
+        },
+        {
+          "name": "SettlementFunction",
+          "runtime": "python3.12"
+        },
+        {
+          "name": "SignupHookFunction",
+          "runtime": "nodejs20.x"
+        }
+      ],
+      "mappings": [
+        {
+          "function": "OrderStatusFunction",
+          "trigger": "api_gateway_http",
+          "identifier": "GET /orders/{order_id}",
+          "target": "Cloud Run service with HTTPS endpoint",
+          "migrationClass": "recommended",
+          "differences": [
+            "Auth model: API Gateway Lambda/Cognito authorizers must be reimplemented as Cloud Run IAM invoker bindings or custom middleware; no direct equivalent.",
+            "Request context: `event['requestContext']` shape differs between API Gateway payload format and Cloud Run HTTP headers; update handler to read the Cloud Run HTTP request directly.",
+            "Stage variables: API Gateway stage variables have no Cloud Run equivalent; replace with environment variables set per revision or deployment."
+          ],
+          "manualSteps": [
+            "Configure Cloud Run IAM invoker binding (or Cloud Armor policy) to restrict unauthenticated access.",
+            "Update handler signature to accept an HTTP request object via functions-framework or Flask rather than the Lambda `(event, context)` tuple.",
+            "Remap any custom domain through Cloud Run domain mapping or a GCP load balancer; API Gateway custom domain configuration does not transfer."
+          ]
+        },
+        {
+          "function": "OrderStreamFunction",
+          "trigger": "dynamodb_streams",
+          "identifier": "OrdersTable.StreamArn",
+          "target": "Firestore change streams (Path A) OR Pub/Sub CDC bridge (Path B) — engineer chooses based on table access patterns",
+          "migrationClass": "manual",
+          "differences": [
+            "Two viable GCP paths exist; the tool cannot choose automatically:\n  Path A — Firestore change streams: best for flat or key-value DynamoDB tables that map cleanly to Firestore's document model.\n  Path B — Pub/Sub CDC bridge: stream DynamoDB changes to Pub/Sub via a DynamoDB Streams → Kinesis → Pub/Sub adapter; useful for phased migrations where the table cannot move immediately.",
+            "Data migration: DynamoDB data does not automatically transfer to Firestore or any other GCP data store. A separate data migration is required before cutover. The tool does not generate data migration scripts.",
+            "Ordering: DynamoDB Streams guarantees per-item ordering within a shard. Firestore change listeners receive in-order updates per document. Pub/Sub does not guarantee global ordering; per-key ordering requires ordered message topics and consistent ordering keys.",
+            "Payload shape: DynamoDB Streams delivers `event['Records'][N]['dynamodb']` with `NewImage` / `OldImage` in DynamoDB attribute format (typed JSON). Firestore provides a DocumentSnapshot object via the client library. Pub/Sub CDC payloads depend on the CDC adapter chosen.",
+            "Stream view type: DynamoDB Streams `StreamViewType` controls what is included (KEYS_ONLY, NEW_IMAGE, OLD_IMAGE, NEW_AND_OLD_IMAGES). Firestore and Pub/Sub CDC adapters expose different subsets; verify that the required image type is available on the chosen path.",
+            "Table design: DynamoDB's partition-key + sort-key model may not translate directly to Firestore's document hierarchy. Tables with complex access patterns may require a Firestore data model redesign before migration."
+          ],
+          "manualSteps": [
+            "Review the DynamoDB table's access patterns and data model to choose between Path A (Firestore change streams) and Path B (Pub/Sub CDC bridge). See remediation notes in the risk report for decision criteria.",
+            "Path A: Migrate the DynamoDB table to Firestore. Set up a Firestore onSnapshot listener in the Cloud Function/Cloud Run handler. Update all table writers to use the Firestore SDK.",
+            "Path B: Deploy a DynamoDB Streams → Kinesis → Pub/Sub CDC adapter (e.g., Debezium or a custom bridge). Update the handler to consume the Pub/Sub topic using the Pub/Sub CloudEvent schema.",
+            "Run a data migration (export DynamoDB → Firestore or keep data in DynamoDB for the phased period). Validate data consistency before cutover.",
+            "Update the handler to remove DynamoDB Streams-specific parsing (`event['Records'][N]['dynamodb']['NewImage']`) and replace with the chosen GCP SDK pattern."
+          ]
+        },
+        {
+          "function": "SettlementFunction",
+          "trigger": "sqs",
+          "identifier": "SettlementQueue.Arn",
+          "target": "Cloud Pub/Sub topic + Cloud Functions Gen2 (CloudEvent trigger)",
+          "migrationClass": "recommended",
+          "differences": [
+            "Invocation model: SQS Lambda trigger uses batch polling (1-10 messages per invocation via `event['Records']`). Cloud Functions Gen2 with a Pub/Sub trigger receives one CloudEvent per invocation; there is no built-in batching. High-throughput workloads may see more function invocations.",
+            "FIFO ordering: SQS FIFO queues guarantee strict per-message-group ordering. Pub/Sub ordering requires an ordering key on every published message plus an ordered subscription; this is not the default and must be explicitly configured.",
+            "Dead-letter queue: SQS DLQ is configured via `RedrivePolicy` with a max receive count. Pub/Sub equivalent is a dead-letter topic with `max_delivery_attempts`; configure both the dead-letter topic and the subscription separately in Terraform.",
+            "Payload shape: SQS delivers `event['Records'][N]['body']` (string). Cloud Functions Gen2 receives a CloudEvent; the message body is `base64.b64decode(cloud_event.data['message']['data'])`. Handler must be updated to use the functions-framework CloudEvent signature.",
+            "Cloud Tasks alternative: if SQS is used as an HTTP task dispatcher (tasks carry per-task retry policies, schedules, or target URLs), Cloud Tasks is a better fit than Pub/Sub. Assess the queue's usage pattern before committing to Pub/Sub."
+          ],
+          "manualSteps": [
+            "Create a Pub/Sub topic in Terraform and configure a Cloud Functions Gen2 Eventarc trigger on it (generated in Phase 2B). Create a dedicated Eventarc trigger service account and grant it `roles/eventarc.eventReceiver` (to receive Pub/Sub events) and `roles/run.invoker` (to invoke the underlying Cloud Run service backing the function).",
+            "Update the handler to use the functions-framework CloudEvent signature and decode the message body: `import base64; body = base64.b64decode(cloud_event.data['message']['data'])`.",
+            "If the SQS queue had a DLQ, create a Pub/Sub dead-letter topic and set `max_delivery_attempts` on the subscription.",
+            "If FIFO ordering was required, enable message ordering on the Pub/Sub topic and set a stable ordering key in the publisher."
+          ]
+        },
+        {
+          "function": "SignupHookFunction",
+          "trigger": "cognito",
+          "identifier": "",
+          "target": "Firebase Authentication triggers or Cloud Identity Platform",
+          "migrationClass": "manual",
+          "differences": [],
+          "manualSteps": []
+        }
+      ],
+      "risks": [
+        {
+          "severity": "blocker",
+          "function": "SettlementFunction",
+          "message": "Function is VPC-attached; GCP network redesign required.",
+          "remediation": "Design the GCP VPC connector / Serverless VPC access manually."
+        },
+        {
+          "severity": "manual",
+          "function": "OrderStreamFunction",
+          "message": "DynamoDB Streams has two viable GCP targets; engineer must choose based on workload.",
+          "remediation": "Path A -- Firestore change streams: best when the data model maps cleanly to Firestore's document model (flat or nested key-value). Requires migrating the DynamoDB table to Firestore (data migration out of scope for this tool).\n\nPath B -- Pub/Sub CDC bridge: keep DynamoDB in AWS temporarily, stream changes to Pub/Sub via DynamoDB Streams → Kinesis → Pub/Sub adapter. Useful for phased migrations where the table cannot move immediately.\n\nReview the table's access patterns before choosing. Full automated support planned for v1.0."
+        },
+        {
+          "severity": "manual",
+          "function": "OrderStreamFunction",
+          "message": "1 Lambda layer(s) attached; repackage for GCP.",
+          "remediation": "Vendor layer contents into the deployment package."
+        },
+        {
+          "severity": "manual",
+          "function": "SignupHookFunction",
+          "message": "Trigger 'cognito' is not fully mapped in this release; manual migration required.",
+          "remediation": "GCP equivalent: Firebase Authentication / Cloud Identity Platform. Full automated support is planned for v1.0. Review the trigger semantics and configure the GCP target manually."
+        }
+      ],
+      "unsupported": [
+        {
+          "function": "OrderStreamFunction",
+          "detail": "dynamodb_streams is classed manual. No Terraform or adapter is generated for it."
+        },
+        {
+          "function": "SignupHookFunction",
+          "detail": "cognito is classed manual. No Terraform or adapter is generated for it."
+        },
+        {
+          "function": "SignupHookFunction",
+          "detail": "Adapters are generated for Python only. The nodejs20.x handler must be ported by an engineer."
+        }
+      ],
+      "iam": [
+        {
+          "function": "OrderStatusFunction",
+          "roles": [
+            "roles/datastore.user",
+            "roles/run.invoker"
+          ],
+          "manual": []
+        },
+        {
+          "function": "OrderStreamFunction",
+          "roles": [
+            "roles/datastore.user"
+          ],
+          "manual": [
+            "`ses` — SendGrid, Mailjet, or SMTP relay (no native GCP email API)"
+          ]
+        },
+        {
+          "function": "SettlementFunction",
+          "roles": [
+            "roles/eventarc.eventReceiver",
+            "roles/pubsub.subscriber"
+          ],
+          "manual": []
+        },
+        {
+          "function": "SignupHookFunction",
+          "roles": [],
+          "manual": []
+        }
+      ],
+      "excerpts": [
+        {
+          "file": "terraform/main.tf",
+          "content": "resource \"google_cloud_run_v2_service\" \"settlement_function\" {\n  name     = \"settlement-function\"\n  location = var.region\n  project  = var.project\n\n  labels = {\n    environment = var.environment\n    managed_by  = \"lambdalift\"\n  }\n\n  template {\n    service_account = google_service_account.settlement_function_sa.email\n\n    containers {\n      # LAMBDALIFT: replace with your built container image URI\n      image = \"gcr.io/${var.project}/settlement-function:latest\"\n    }\n  }\n}\n"
+        },
+        {
+          "file": "terraform/secrets.tf",
+          "content": "resource \"google_secret_manager_secret\" \"settlement_function_ledger_db_password\" {\n  project   = var.project\n  secret_id = \"settlement-function-ledger-db-password\"\n\n  replication {\n    auto {}\n  }\n\n  labels = {\n    managed_by = \"lambdalift\"\n    function   = \"settlement-function\"\n  }\n}\n"
+        },
+        {
+          "file": "adapters/order_status_function_adapter.py",
+          "content": "@functions_framework.http\ndef handler(request: flask.Request) -> flask.Response:\n\n    # LAMBDALIFT: Cloud Run receives flask.Request, not an API Gateway proxy event dict.\n    # The event below approximates API Gateway Proxy Integration v1 (REST) shape.\n    # If the original handler expects v2 (HTTP API), it reads requestContext.http.method\n    # and requestContext.http.path instead of httpMethod/path -- update accordingly.\n\n    path_params = _extract_path_params(request.path)\n\n    event: dict[str, Any] = {\n        \"httpMethod\": request.method,\n        \"path\": request.path,\n        \"headers\": dict(request.headers),\n        \"queryStringParameters\": request.args.to_dict(flat=True) or None,\n        \"multiValueQueryStringParameters\": request.args.to_dict(flat=False) or None,\n        \"pathParameters\": path_params,\n        \"body\": request.get_data(as_text=True) or None,\n        \"isBase64Encoded\": False,\n        \"requestContext\": {},  # LAMBDALIFT: populate if the original handler reads requestContext fields\n    }\n    context = _LambdaContext()\n    result: dict[str, Any] = _original_handler(event, context)\n    # LAMBDALIFT: Lambda HTTP response shape: {\"statusCode\": int, \"headers\": dict, \"body\": str}\n    return flask.Response(\n        response=result.get(\"body\", \"\"),\n        status=result.get(\"statusCode\", 200),\n        headers=result.get(\"headers\", {}),\n    )\n"
+        }
+      ],
+      "costs": [
+        {
+          "id": "target-undecided",
+          "title": "Cost cannot be compared yet",
+          "description": "Three of the four functions have no agreed target architecture, so the scenario has no total. The subtotals cover OrderStatusFunction only.",
+          "assumptions": [
+            "All usage values are illustrative. They were not measured on a real workload.",
+            "Lambda memory comes from the sample template. Each Google Cloud instance is assumed to have 1 vCPU and 512 MiB unless stated otherwise. Those are the documented Cloud Run service defaults. The generated Terraform sets neither value, and the defaults for Cloud Functions Gen2 may differ.",
+            "Durations are assumed and not benchmarked. Lambda allocates CPU in proportion to memory, so a CPU-bound handler could finish sooner on 1 vCPU than the same handler on a small Lambda function. That would lower the Google Cloud amount.",
+            "SettlementFunction has usage assumptions, but its networking cost is unknown until the VPC design is chosen."
+          ],
+          "status": "not_comparable",
+          "totals": null,
+          "low": null,
+          "high": null
+        }
+      ],
+      "validation": {
+        "terraform": "passed",
+        "notValidated": [
+          "terraform plan and terraform apply were not run.",
+          "The adapters were parsed but not executed.",
+          "Nothing was deployed, and behaviour on Google Cloud was not compared with AWS."
+        ]
+      }
+    }
+  ]
+}
