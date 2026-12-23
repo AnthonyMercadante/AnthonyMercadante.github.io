@@ -5,6 +5,7 @@ import { featuredProjects, archiveCategories } from '../../data/projects';
 import { openMemory } from '../../data/openMemory';
 import { tikRune } from '../../data/tikRune';
 import { nova } from '../../data/nova';
+import { aircraft } from '../../data/aircraft';
 import { cloudShift } from '../../data/cloudShift';
 import { protein } from '../../data/protein';
 import { Demo, demos } from '../../data/demos';
@@ -16,7 +17,7 @@ const descriptions: Record<string, string> = {
   OpenMemory: openMemory.summary,
   [cloudShift.name]: cloudShift.summary,
   [protein.name]: protein.summary,
-  AircraftIdentificationAI: 'Computer vision for historical aircraft identification.',
+  [aircraft.name]: aircraft.summary,
   'FlowChannel-XR': 'An open-channel water flow simulation for engineering education.',
   'nl2sql-poc': 'A proof of concept for natural language to SQL.',
   StockPeek: 'A command-line project for exploring financial data.',
@@ -27,7 +28,7 @@ const caseStudies: Record<string, string> = {
   [cloudShift.name]: cloudShift.route,
   [protein.name]: protein.route,
   OpenMemory: openMemory.route,
-  AircraftIdentificationAI: '/AircraftIdentifierAI',
+  [aircraft.name]: aircraft.route,
   'FlowChannel-XR': '/OpenFlowMachine',
 };
 
@@ -36,6 +37,7 @@ const projectDemos: Record<string, Demo> = {
   [tikRune.name]: demos.tikRune,
   [cloudShift.name]: demos.cloudShift,
   [protein.name]: demos.protein,
+  [aircraft.name]: demos.aircraft,
 };
 
 export default function Projects() {

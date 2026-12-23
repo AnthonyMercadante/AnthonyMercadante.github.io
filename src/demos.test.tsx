@@ -4,6 +4,7 @@ import App from './App';
 import { DemoFrame } from './components/Demo';
 import { demos } from './data/demos';
 import NovaReplay from './pages/Nova/NovaReplay';
+import ArchiveExplorer from './pages/AircraftIdentifierAI/ArchiveExplorer';
 import CocoaWalkthrough from './pages/TikRune/CocoaWalkthrough';
 import MigrationExplorer from './pages/CloudShift/MigrationExplorer';
 import StructureViewer from './pages/ProteinViewer/StructureViewer';
@@ -116,6 +117,28 @@ test('the migration explorer separates planned, manual and blocked work', () => 
   expect(screen.queryByText(/^\$/)).not.toBeInTheDocument();
   fireEvent.change(sample, { target: { value: 'simple-api' } });
   expect(screen.getByText('$28.39')).toBeInTheDocument();
+});
+
+test('the archive explorer shows a failure, a recovery, and both matchers', () => {
+  render(<ArchiveExplorer />);
+  expect(screen.getByRole('heading', { name: /Five jobs/ })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'The pipeline now' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Correct a row' }));
+  expect(screen.getByRole('button', { name: /Catalog\s*Ran/ })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Break the rights file' }));
+  expect(screen.getByRole('button', { name: /Rights\s*Failed/ })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /Catalog\s*Blocked/ })).toBeInTheDocument();
+  expect(screen.getByText(/unknown status 'aproved'/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Fix it and resume' }));
+  expect(screen.getAllByRole('button', { name: /Reused$/ })).toHaveLength(7);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Follow one scan' }));
+  expect(screen.getByText('1901.5.8')).toBeInTheDocument();
+  expect(screen.getByText('1901.5.81', { selector: 'code' })).toBeInTheDocument();
+  const scan = screen.getByRole('combobox', { name: 'Scan to follow' });
+  fireEvent.change(scan, { target: { value: '5' } });
+  expect(screen.getByText(/^Restricted/)).toBeInTheDocument();
+  expect(screen.queryByRole('img')).not.toBeInTheDocument();
 });
 
 test.each([

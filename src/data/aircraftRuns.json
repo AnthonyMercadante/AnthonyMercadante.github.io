@@ -1,0 +1,737 @@
+{
+  "revision": "73d5b245304c7a7ae72929ae6be60986cea81c77",
+  "legacyRevision": "aca20095b4008d90a7184816e0bd98cdc40dcd75",
+  "depends": {
+    "inventory": [],
+    "metadata": [],
+    "rights": [],
+    "match": [
+      "inventory",
+      "metadata"
+    ],
+    "previews": [
+      "inventory",
+      "metadata",
+      "rights",
+      "match"
+    ],
+    "enrichment": [
+      "previews"
+    ],
+    "catalog": [
+      "inventory",
+      "metadata",
+      "rights",
+      "match",
+      "previews",
+      "enrichment"
+    ]
+  },
+  "counts": {
+    "Scans read": 17,
+    "Scans that cannot be opened": 1,
+    "Groups of identical scans": 1,
+    "Scans matched to one row": 12,
+    "Scans with several possible rows": 1,
+    "Scans where only the set is cataloged": 1,
+    "Scans with no row": 1,
+    "Scans with an unreadable name": 2,
+    "Catalog rows with an unreadable number": 1,
+    "Records ready": 8,
+    "Records that need review": 7,
+    "Records approved for previews": 9,
+    "Records restricted": 2,
+    "Records with no rights decision": 4,
+    "Previews made": 9,
+    "Enrichment failures": 0
+  },
+  "runs": {
+    "first": {
+      "stages": {
+        "inventory": "done",
+        "metadata": "done",
+        "rights": "done",
+        "match": "done",
+        "previews": "done",
+        "enrichment": "done",
+        "catalog": "done"
+      },
+      "errors": {}
+    },
+    "again": {
+      "stages": {
+        "inventory": "reused",
+        "metadata": "reused",
+        "rights": "reused",
+        "match": "reused",
+        "previews": "reused",
+        "enrichment": "reused",
+        "catalog": "reused"
+      },
+      "errors": {}
+    },
+    "edited": {
+      "stages": {
+        "inventory": "reused",
+        "metadata": "done",
+        "rights": "reused",
+        "match": "done",
+        "previews": "done",
+        "enrichment": "reused",
+        "catalog": "done"
+      },
+      "errors": {}
+    },
+    "broken": {
+      "stages": {
+        "inventory": "reused",
+        "metadata": "reused",
+        "rights": "failed",
+        "match": "reused",
+        "previews": "blocked",
+        "enrichment": "blocked",
+        "catalog": "blocked"
+      },
+      "errors": {
+        "rights": "RightsError: rights.csv line 2: unknown status 'aproved'."
+      }
+    },
+    "resumed": {
+      "stages": {
+        "inventory": "reused",
+        "metadata": "reused",
+        "rights": "reused",
+        "match": "reused",
+        "previews": "reused",
+        "enrichment": "reused",
+        "catalog": "reused"
+      },
+      "errors": {}
+    }
+  },
+  "scans": [
+    {
+      "path": "box-1/1901-5-81-Front-600x400@100dpi.png",
+      "legacyRow": "1901.5.8",
+      "status": "matched",
+      "number": "1901.5.81",
+      "rows": [
+        "1901.5.81"
+      ],
+      "note": "One row has this number.",
+      "problem": "",
+      "rights": "approved",
+      "preview": "previews/a5d48147d1179846-1200.jpg",
+      "sameFileAs": [],
+      "suggestions": [
+        {
+          "field": "number",
+          "status": "observed",
+          "value": "1901.5.81",
+          "evidence": "Acc. No: 1901.5.81",
+          "provider": "transcript",
+          "reason": ""
+        },
+        {
+          "field": "date",
+          "status": "unknown",
+          "value": "",
+          "evidence": "",
+          "provider": "transcript",
+          "reason": "Not found on the scan."
+        },
+        {
+          "field": "place",
+          "status": "unknown",
+          "value": "",
+          "evidence": "",
+          "provider": "transcript",
+          "reason": "Not found on the scan."
+        },
+        {
+          "field": "credit",
+          "status": "unknown",
+          "value": "",
+          "evidence": "",
+          "provider": "transcript",
+          "reason": "Not found on the scan."
+        },
+        {
+          "field": "caption",
+          "status": "unknown",
+          "value": "",
+          "evidence": "",
+          "provider": "transcript",
+          "reason": "Not found on the scan."
+        }
+      ]
+    },
+    {
+      "path": "box-1/1901.5.1-Front-600x400@100dpi.png",
+      "legacyRow": "1901.5.1",
+      "status": "matched",
+      "number": "1901.5.1",
+      "rows": [
+        "1901.5.1"
+      ],
+      "note": "One row has this number.",
+      "problem": "",
+      "rights": "approved",
+      "preview": "previews/be0fda8c1074d7bc-1200.jpg",
+      "sameFileAs": [
+        "box-1/copies/1901.5.1-Front-600x400@100dpi (1).png"
+      ],
+      "suggestions": [
+        {
+          "field": "number",
+          "status": "observed",
+          "value": "1901.5.1",
+          "evidence": "Acc. No: 1901.5.1",
+          "provider": "transcript",
+          "reason": ""
+        },
+        {
+          "field": "date",
+          "status": "observed",
+          "value": "12 June 1958",
+          "evidence": "Date: 12 June 1958",
+          "provider": "transcript",
+          "reason": ""
+        },
+        {
+          "field": "place",
+          "status": "observed",
+          "value": "Pine Bay",
+          "evidence": "Place: Pine Bay",
+          "provider": "transcript",
+          "reason": ""
+        },
+        {
+          "field": "credit",
+          "status": "observed",
+          "value": "R. Alder",
+          "evidence": "Photo: R. Alder",
+          "provider": "transcript",
+          "reason": ""
+        },
+        {
+          "field": "caption",
+          "status": "observed",
+          "value": "Visitors beside a float plane",
+          "evidence": "Caption: Visitors beside a float plane",
+          "provider": "transcript",
+          "reason": ""
+        }
+      ]
+    },
+    {
+      "path": "box-1/1901.5.2a-Front-600x400@100dpi.png",
+      "legacyRow": "1901.5.2 a-c",
+      "status": "matched",
+      "number": "1901.5.2a",
+      "rows": [
+        "1901.5.2 a-c"
+      ],
+      "note": "One row has this number.",
+      "problem": "",
+      "rights": "approved",
+      "preview": "previews/6e32acfd89237d4e-1200.jpg",
+      "sameFileAs": [],
+      "suggestions": [
+        {
+          "field": "number",
+          "status": "observed",
+          "value": "1901.5.2a",
+          "evidence": "1901.5.2a",
+          "provider": "transcript",
+          "reason": ""
+        },
+        {
+          "field": "date",
+          "status": "observed",
+          "value": "1961",
+          "evidence": "1961",
+          "provider": "transcript",
+          "reason": ""
+        },
+        {
+          "field": "place",
+          "status": "unknown",
+          "value": "",
+          "evidence": "",
+          "provider": "transcript",
+          "reason": "Not found on the scan."
+        },
+        {
+          "field": "credit",
+          "status": "unknown",
+          "value": "",
+          "evidence": "",
+          "provider": "transcript",
+          "reason": "Not found on the scan."
+        },
+        {
+          "field": "caption",
+          "status": "unknown",
+          "value": "",
+          "evidence": "",
+          "provider": "transcript",
+          "reason": "Not found on the scan."
+        }
+      ]
+    },
+    {
+      "path": "box-1/1901.5.2b-Back-600x400@100dpi.png",
+      "legacyRow": "1901.5.2 a-c",
+      "status": "matched",
+      "number": "1901.5.2b",
+      "rows": [
+        "1901.5.2 a-c"
+      ],
+      "note": "One row has this number.",
+      "problem": "",
+      "rights": "approved",
+      "preview": "previews/e9d35fd9ff9f2ea0-1200.jpg",
+      "sameFileAs": [],
+      "suggestions": [
+        {
+          "field": "number",
+          "status": "unknown",
+          "value": "",
+          "evidence": "",
+          "provider": "transcript",
+          "reason": "Not found on the scan."
+        },
+        {
+          "field": "date",
+          "status": "unknown",
+          "value": "",
+          "evidence": "",
+          "provider": "transcript",
+          "reason": "Not found on the scan."
+        },
+        {
+          "field": "place",
+          "status": "unknown",
+          "value": "",
+          "evidence": "",
+          "provider": "transcript",
+          "reason": "Not found on the scan."
+        },
+        {
+          "field": "credit",
+          "status": "unknown",
+          "value": "",
+          "evidence": "",
+          "provider": "transcript",
+          "reason": "Not found on the scan."
+        },
+        {
+          "field": "caption",
+          "status": "unknown",
+          "value": "",
+          "evidence": "",
+          "provider": "transcript",
+          "reason": "Not found on the scan."
+        }
+      ]
+    },
+    {
+      "path": "box-1/1901.5.2b-Front-600x400@100dpi.png",
+      "legacyRow": "1901.5.2 a-c",
+      "status": "matched",
+      "number": "1901.5.2b",
+      "rows": [
+        "1901.5.2 a-c"
+      ],
+      "note": "One row has this number.",
+      "problem": "",
+      "rights": "approved",
+      "preview": "previews/b7b5d71aef20a4ad-1200.jpg",
+      "sameFileAs": [],
+      "suggestions": [
+        {
+          "field": "number",
+          "status": "observed",
+          "value": "1901.5.2b",
+          "evidence": "1901.5.2b",
+          "provider": "transcript",
+          "reason": ""
+        },
+        {
+          "field": "date",
+          "status": "observed",
+          "value": "1961",
+          "evidence": "1961",
+          "provider": "transcript",
+          "reason": ""
+        },
+        {
+          "field": "place",
+          "status": "unknown",
+          "value": "",
+          "evidence": "",
+          "provider": "transcript",
+          "reason": "Not found on the scan."
+        },
+        {
+          "field": "credit",
+          "status": "unknown",
+          "value": "",
+          "evidence": "",
+          "provider": "transcript",
+          "reason": "Not found on the scan."
+        },
+        {
+          "field": "caption",
+          "status": "unknown",
+          "value": "",
+          "evidence": "",
+          "provider": "transcript",
+          "reason": "Not found on the scan."
+        }
+      ]
+    },
+    {
+      "path": "box-1/1901.5.77-Front-600x400@100dpi.png",
+      "legacyRow": "",
+      "status": "unmatched",
+      "number": "1901.5.77",
+      "rows": [],
+      "note": "No row has this number.",
+      "problem": "",
+      "rights": "unknown",
+      "preview": "",
+      "sameFileAs": [],
+      "suggestions": []
+    },
+    {
+      "path": "box-1/1901.5.8-Front-600x400@100dpi.png",
+      "legacyRow": "1901.5.8",
+      "status": "matched",
+      "number": "1901.5.8",
+      "rows": [
+        "1901.5.8"
+      ],
+      "note": "One row has this number.",
+      "problem": "",
+      "rights": "approved",
+      "preview": "previews/70ec3fcc75c8d6eb-1200.jpg",
+      "sameFileAs": [],
+      "suggestions": [
+        {
+          "field": "number",
+          "status": "observed",
+          "value": "1901.5.8",
+          "evidence": "Acc. No: 1901.5.8",
+          "provider": "transcript",
+          "reason": ""
+        },
+        {
+          "field": "date",
+          "status": "observed",
+          "value": "March 1964",
+          "evidence": "Date: March 1964",
+          "provider": "transcript",
+          "reason": ""
+        },
+        {
+          "field": "place",
+          "status": "unknown",
+          "value": "",
+          "evidence": "",
+          "provider": "transcript",
+          "reason": "Not found on the scan."
+        },
+        {
+          "field": "credit",
+          "status": "unknown",
+          "value": "",
+          "evidence": "",
+          "provider": "transcript",
+          "reason": "Not found on the scan."
+        },
+        {
+          "field": "caption",
+          "status": "observed",
+          "value": "School group, main gallery",
+          "evidence": "Caption: School group, main gallery",
+          "provider": "transcript",
+          "reason": ""
+        }
+      ]
+    },
+    {
+      "path": "box-1/1901.5.9-Front-600x400@100dpi.png",
+      "legacyRow": "1901.5.9",
+      "status": "matched",
+      "number": "1901.5.9",
+      "rows": [
+        "1901.5.9"
+      ],
+      "note": "One row has this number.",
+      "problem": "",
+      "rights": "restricted",
+      "preview": "",
+      "sameFileAs": [],
+      "suggestions": []
+    },
+    {
+      "path": "box-1/1902.1.4-Front-600x400@100dpi.png",
+      "legacyRow": "1902.1.4",
+      "status": "conflict",
+      "number": "1902.1.4",
+      "rows": [
+        "1902.1.4",
+        "1902.1.4"
+      ],
+      "note": "2 rows have this number.",
+      "problem": "",
+      "rights": "unknown",
+      "preview": "",
+      "sameFileAs": [],
+      "suggestions": []
+    },
+    {
+      "path": "box-1/copies/1901.5.1-Front-600x400@100dpi (1).png",
+      "legacyRow": "",
+      "status": "matched",
+      "number": "1901.5.1",
+      "rows": [
+        "1901.5.1"
+      ],
+      "note": "One row has this number.",
+      "problem": "",
+      "rights": "approved",
+      "preview": "previews/be0fda8c1074d7bc-1200.jpg",
+      "sameFileAs": [
+        "box-1/1901.5.1-Front-600x400@100dpi.png"
+      ],
+      "suggestions": [
+        {
+          "field": "number",
+          "status": "unknown",
+          "value": "",
+          "evidence": "",
+          "provider": "transcript",
+          "reason": "Not found on the scan."
+        },
+        {
+          "field": "date",
+          "status": "unknown",
+          "value": "",
+          "evidence": "",
+          "provider": "transcript",
+          "reason": "Not found on the scan."
+        },
+        {
+          "field": "place",
+          "status": "unknown",
+          "value": "",
+          "evidence": "",
+          "provider": "transcript",
+          "reason": "Not found on the scan."
+        },
+        {
+          "field": "credit",
+          "status": "unknown",
+          "value": "",
+          "evidence": "",
+          "provider": "transcript",
+          "reason": "Not found on the scan."
+        },
+        {
+          "field": "caption",
+          "status": "unknown",
+          "value": "",
+          "evidence": "",
+          "provider": "transcript",
+          "reason": "Not found on the scan."
+        }
+      ]
+    },
+    {
+      "path": "box-2/1903.2.1-Front-600x400@100dpi.png",
+      "legacyRow": "1903.2",
+      "status": "set_only",
+      "number": "1903.2.1",
+      "rows": [
+        "1903.2.1 a-b"
+      ],
+      "note": "The catalog lists parts of 1903.2.1, not the number itself.",
+      "problem": "",
+      "rights": "unknown",
+      "preview": "",
+      "sameFileAs": [],
+      "suggestions": []
+    },
+    {
+      "path": "box-2/1903.2.1a-Front-600x400@100dpi.png",
+      "legacyRow": "1903.2.1 a-b",
+      "status": "matched",
+      "number": "1903.2.1a",
+      "rows": [
+        "1903.2.1 a-b"
+      ],
+      "note": "One row has this number.",
+      "problem": "",
+      "rights": "approved",
+      "preview": "previews/b3139536e185596f-1200.jpg",
+      "sameFileAs": [],
+      "suggestions": [
+        {
+          "field": "number",
+          "status": "unknown",
+          "value": "",
+          "evidence": "",
+          "provider": "transcript",
+          "reason": "Not found on the scan."
+        },
+        {
+          "field": "date",
+          "status": "observed",
+          "value": "4 October 1983",
+          "evidence": "Date: 4 October 1983",
+          "provider": "transcript",
+          "reason": ""
+        },
+        {
+          "field": "place",
+          "status": "observed",
+          "value": "Hangar store",
+          "evidence": "Place: Hangar store",
+          "provider": "transcript",
+          "reason": ""
+        },
+        {
+          "field": "credit",
+          "status": "unknown",
+          "value": "",
+          "evidence": "",
+          "provider": "transcript",
+          "reason": "Not found on the scan."
+        },
+        {
+          "field": "caption",
+          "status": "unknown",
+          "value": "",
+          "evidence": "",
+          "provider": "transcript",
+          "reason": "Not found on the scan."
+        }
+      ]
+    },
+    {
+      "path": "box-2/1903.2.1b-Front-600x400@100dpi.png",
+      "legacyRow": "1903.2.1 a-b",
+      "status": "matched",
+      "number": "1903.2.1b",
+      "rows": [
+        "1903.2.1 a-b"
+      ],
+      "note": "One row has this number.",
+      "problem": "The image cannot be opened: UnidentifiedImageError.",
+      "rights": "approved",
+      "preview": "",
+      "sameFileAs": [],
+      "suggestions": []
+    },
+    {
+      "path": "box-2/1903.2.3-Front-600x400@100dpi.png",
+      "legacyRow": "1903.2.3",
+      "status": "matched",
+      "number": "1903.2.3",
+      "rows": [
+        "1903.2.3"
+      ],
+      "note": "One row has this number.",
+      "problem": "",
+      "rights": "approved",
+      "preview": "previews/36791d86e64c7d64-1200.jpg",
+      "sameFileAs": [],
+      "suggestions": [
+        {
+          "field": "number",
+          "status": "unknown",
+          "value": "",
+          "evidence": "",
+          "provider": "transcript",
+          "reason": "Not found on the scan."
+        },
+        {
+          "field": "date",
+          "status": "observed",
+          "value": "1984",
+          "evidence": "1984",
+          "provider": "transcript",
+          "reason": ""
+        },
+        {
+          "field": "place",
+          "status": "unknown",
+          "value": "",
+          "evidence": "",
+          "provider": "transcript",
+          "reason": "Not found on the scan."
+        },
+        {
+          "field": "credit",
+          "status": "unknown",
+          "value": "",
+          "evidence": "",
+          "provider": "transcript",
+          "reason": "Not found on the scan."
+        },
+        {
+          "field": "caption",
+          "status": "observed",
+          "value": "Engine stand, repainted",
+          "evidence": "Caption: Engine stand, repainted",
+          "provider": "transcript",
+          "reason": ""
+        }
+      ]
+    },
+    {
+      "path": "box-2/1903.2.5-Front-600x400@100dpi.png",
+      "legacyRow": "1903.2.5",
+      "status": "matched",
+      "number": "1903.2.5",
+      "rows": [
+        "1903.2.5"
+      ],
+      "note": "One row has this number.",
+      "problem": "",
+      "rights": "restricted",
+      "preview": "",
+      "sameFileAs": [],
+      "suggestions": []
+    },
+    {
+      "path": "box-2/1903.2.7-f-600x400@100dpi.png",
+      "legacyRow": "1903.2",
+      "status": "unreadable",
+      "number": "",
+      "rows": [],
+      "note": "'1903.2.7-f-600x400@100dpi' is ambiguous: 'f' could be a part or a side.",
+      "problem": "",
+      "rights": "",
+      "preview": "",
+      "sameFileAs": [],
+      "suggestions": []
+    },
+    {
+      "path": "box-2/loose photo.png",
+      "legacyRow": "",
+      "status": "unreadable",
+      "number": "",
+      "rows": [],
+      "note": "'loose photo' does not follow a known scan name.",
+      "problem": "",
+      "rights": "",
+      "preview": "",
+      "sameFileAs": [],
+      "suggestions": []
+    }
+  ]
+}

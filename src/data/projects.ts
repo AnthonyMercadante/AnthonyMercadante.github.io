@@ -53,7 +53,7 @@ export const featuredProjects = [
   {
     name: 'AircraftIdentificationAI',
     lang: 'Python',
-    tags: ['PyTorch', 'CNN', 'RCAF Partnership'],
+    tags: ['YOLOv8', 'Data pipeline', 'Museum archive'],
     url: 'https://github.com/AnthonyMercadante/AircraftIdentificationAI',
     studio: false,
     chapter: 'research',
